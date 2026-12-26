@@ -50,6 +50,15 @@ nav button.on{background:#5a3d0acc;color:var(--a);border-color:#ffb20f66}
 h1{font-size:5.4rem}
 body{padding-bottom:30px}
 #msg{position:static;background:none}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.slots button{padding:10px 0;margin:0;border-radius:12px;box-shadow:none}
+.slots button:disabled{text-decoration:line-through}.slots small{grid-column:1/-1}
+.post{background:#1b1512e6;border:1px solid var(--l);border-radius:20px;overflow:hidden;margin:12px 0;box-shadow:0 8px 22px #0007}
+.pic{display:flex;flex-direction:column;align-items:center;padding:14px;background:repeating-linear-gradient(115deg,#0000 0 22px,#ffffff14 22px 30px),linear-gradient(135deg,#ffc12e,#c76a00);color:#1b1100;font-family:"Sofia Sans Extra Condensed",sans-serif;font-style:italic;font-weight:900}
+.pic b{font-size:7rem;line-height:.9;color:#fff;text-shadow:0 6px 0 #6b3a00}.pic small{color:#1b1100;font-size:1.3rem;letter-spacing:4px}
+.pic span{background:#1b1100;color:#ffc12e;border-radius:8px;padding:2px 14px;font-size:1.2rem}
+.off .pic{filter:grayscale(1) brightness(.7)}
+.txt{padding:12px 14px}
 </style></head><body>
 <main><div class="tag">🔓 Свобода ближе, чем кажется</div><h1>ФСИН<br>ВЫПУСК</h1><nav id="nav"></nav><div id="msg">Загрузка…</div><div id="m"></div></main>
 <script>
@@ -72,30 +81,47 @@ async function call(action,a){
   }catch(e){$("msg").textContent=e.message;return false}
 }
 const go=(t,s)=>{tab=t;sid=s??null;draw();scrollTo(0,0)};
+let coopSid=1;
+function post(n){
+  const num=(n.body.match(/Сервер (\d+)/)||[])[1],staff=n.kind==="staff",hired=staff&&n.body.includes("активен");
+  const title=staff?(hired?"Новый сотрудник!":"Сотрудник ушёл"):n.kind==="discount"?"🔥 Скидка":n.kind==="schedule"?"🗓 Новый график":"📢 Объявление";
+  const d=el("div",null,"post "+n.kind+(staff&&!hired?" off":""));
+  if(num){const p=el("div",null,"pic");p.append(el("small","СЕРВЕР"),el("b",num),el("span",staff?(hired?"ОТКРЫТ":"ЗАКРЫТ"):"ФСИН"));d.append(p)}
+  const t=el("div",null,"txt");t.append(el("div",title,"t"),el("div",hired?"На сервере "+num+" появился сотрудник. Запись открыта!":n.body),el("small","🕒 "+when(n.created_at)));
+  d.append(t);if(num){d.onclick=()=>go("servers",+num)}return d;
+}
 function server(s){
-  const out=[el("h2","Сервер "+s.id),box(el("div",s.active?"Сотрудник активен":"Нет сотрудника","t"),el("div",`55 мин: ${num(cost(s,55))}${s.discount?` (скидка ${s.discount}%)`:""}`))];
+  const choose=el("select");D.servers.forEach(x=>{const o=el("option",`Сервер ${x.id}${x.active?"":" — нет сотрудника"}`);o.value=x.id;choose.append(o)});choose.value=s.id;choose.onchange=()=>go("servers",+choose.value);
+  const out=[el("h2","Запись"),choose,box(el("div",s.active?"Сотрудник активен":"Нет сотрудника","t"),el("div",`1 минута: ${num(cost(s,1))}${s.discount?` (скидка ${s.discount}%)`:""}`),el("small",`55 минут: ${num(cost(s,55))}`))];
   if(D.owner)out.push(btn(s.mine?"Снять себя с сервера":"Стать сотрудником сервера",()=>call("assign",{server:s.id,on:!s.mine}),"alt"));
   if(s.mine||D.owner&&s.active){
     const g=el("div",null,"g");
     [0,10,25,50,75].forEach(v=>g.append(btn(v?v+"%":"Без скидки",()=>call("discount",{server:s.id,value:v}),v===s.discount?"":"alt")));
     out.push(box(el("div","Скидка (минимум на 1 час)","t"),g));
   }
-  if(!s.active)return out.concat(btn("Назад",()=>go("servers"),"alt"));
+  if(!s.active){const o=box(el("div","Здесь пока нет сотрудника","t"),el("p","Хотите выпускать игроков на сервере "+s.id+"? Подайте заявку, и после одобрения сервер станет вашим."),btn("🤝 Стать сотрудником",()=>{coopSid=s.id;go("coop")}));return out.concat(o,btn("Назад к серверам",()=>go("servers"),"alt"))}
   if(D.banned)return out.concat(box(el("div","Вы в чёрном списке, запись недоступна.")));
   if(!D.user.nick)return out.concat(btn("Укажите ник в Профиле",()=>go("profile")));
-  const slot=el("select"),min=el("input"),gid=el("input"),file=el("input"),price=el("div",null,"t");
+  const slot={value:""},day=el("select"),times=el("div",null,"slots"),min=el("input"),gid=el("input"),file=el("input"),price=el("div",null,"t");
   const busy=new Set(D.busy.filter(b=>b.server_id===s.id).map(b=>Date.parse(b.slot_at)));
   const day0=Math.floor((Date.now()+108e5)/864e5)*864e5-108e5;
-  for(let i=0;i<7;i++){
-    const d=day0+i*864e5,wd=new Date(d+108e5).getUTCDay()||7;
-    if(!s.days.includes(wd))continue;
-    for(let h=0;h<48;h++){
-      const t=d+h*18e5,hm=new Date(t+108e5).toISOString().slice(11,16);
-      if(t>Date.now()&&!busy.has(t)&&s.shifts.some(x=>hm>=x[0]&&hm<x[1])){const o=el("option",when(t));o.value=new Date(t).toISOString();slot.append(o)}
+  const msk=(t,o)=>new Date(t).toLocaleString("ru-RU",{timeZone:"Europe/Moscow",...o});
+  for(let i=0;i<7;i++){const d=day0+i*864e5,o=el("option",msk(d,{weekday:"long",day:"numeric",month:"long"})+(s.days.includes(new Date(d+108e5).getUTCDay()||7)?"":" (выходной)"));o.value=d;day.append(o)}
+  const slots=()=>{
+    const d=+day.value,list=[];slot.value="";
+    if(s.days.includes(new Date(d+108e5).getUTCDay()||7))for(const [from,to] of s.shifts){
+      const mm=x=>+x.slice(0,2)*60+ +x.slice(3);
+      for(let k=mm(from);k+45<=mm(to);k+=45){
+        const t=d+k*6e4,b=el("button",new Date(t+108e5).toISOString().slice(11,16),"alt");b.disabled=t<=Date.now()||busy.has(t);
+        b.onclick=()=>{slot.value=new Date(t).toISOString();list.forEach(x=>x.className="alt");b.className=""};
+        list.push(b);
+      }
     }
-  }
-  min.type="number";min.min=1;min.max=55;min.value=55;gid.placeholder="ID в игре";gid.inputMode="numeric";file.type="file";file.accept="image/*";
-  const upd=()=>price.textContent="К оплате: "+num(cost(s,Math.min(55,Math.max(1,+min.value||1))));min.oninput=upd;upd();
+    times.replaceChildren(...(list.length?list:[el("small","В этот день записи нет")]));
+  };
+  day.onchange=slots;slots();
+  min.type="range";min.min=1;min.max=55;min.value=55;gid.placeholder="ID в игре";gid.inputMode="numeric";file.type="file";file.accept="image/*";
+  const upd=()=>price.textContent=`${min.value} мин — к оплате ${num(cost(s,+min.value))}`;min.oninput=upd;upd();
   const send=btn("Записаться",async()=>{
     if(!slot.value||!gid.value||!file.files[0]){$("msg").textContent="Заполните все поля и добавьте скриншот";return}
     send.disabled=true;
@@ -106,7 +132,7 @@ function server(s){
     }catch(e){$("msg").textContent="Не удалось прочитать картинку"}
     send.disabled=false;
   });
-  return out.concat(box(el("small","Время"),slot,el("small","Сколько минут снять (1–55)"),min,price,gid,el("small","Скриншот статистики и /c 60"),file,send));
+  return out.concat(box(el("small","День (время московское)"),day,el("small","Время"),times,el("small","Сколько минут снять (1–55)"),min,price,gid,el("small","Скриншот статистики и /c 60"),file,send));
 }
 function order(o){
   const names={new:"Ожидает выпуска",released:"Выпущен, ожидает оплаты",paid:"Оплачено",rejected:"Отклонено",cancelled:"Отменено",overdue:"Просрочено, ЧС"};
@@ -148,7 +174,7 @@ function extra(){
       return d})];
   }
   if(tab==="coop"){
-    const s=pick(nums()),f=["/mn + /c 60","/team_history + /c 60","Трудовая книжка"].map(()=>{const i=el("input");i.type="file";i.accept="image/*";return i});
+    const s=pick(nums());s.value=coopSid;s.onchange=()=>coopSid=+s.value;const f=["/mn + /c 60","/team_history + /c 60","Трудовая книжка"].map(()=>{const i=el("input");i.type="file";i.accept="image/*";return i});
     const send=btn("Отправить заявку",async()=>{
       if(f.some(i=>!i.files[0])){$("msg").textContent="Добавьте все 3 скриншота";return}
       send.disabled=true;$("msg").textContent="Отправляю…";
@@ -170,13 +196,8 @@ function draw(){
   let v=[];
   const grid=()=>{const g=el("div",null,"g");D.servers.forEach(s=>g.append(btn(`${s.id}${s.discount?" 🔥":s.active?" ✅":""}`,()=>go("servers",s.id),s.active?"":"alt")));return g};
   if(tab==="home"){
-    const hot=D.servers.filter(s=>s.active&&s.discount);
-    const top=el("div",null,"top");top.append(el("span","ФСИН","t"),el("span","ФАН-ПРОЕКТ","badge t"));
-    v=[
-      btn("Выбрать сервер и записаться",()=>go("servers")),
-      btn("Наш Telegram-канал",()=>tg.openTelegramLink("https://t.me/Closer_to_freedom"),"alt"),
-      el("h2","🔥 Горячие скидки"),...(hot.length?hot.map(s=>{const b=box(el("div",`Сервер ${s.id}: −${s.discount}%`,"t"),el("div",num(cost(s,55))+" за 55 мин"));b.onclick=()=>go("servers",s.id);return b}):[el("small","Сейчас скидок нет")]),
-      el("h2","Новости серверов"),...(D.news.length?D.news.map(n=>box(el("div",({discount:"🟠 ",staff:"🟢 ",schedule:"🔵 "}[n.kind]||"⚪ ")+n.body),el("small",when(n.created_at)))):[el("small","Новостей пока нет")])];
+    const first=D.servers.find(x=>x.active)?.id||16;
+    v=[btn("📝 Записаться",()=>go("servers",first)),el("h2","Новости"),...(D.news.length?D.news.map(post):[el("small","Новостей пока нет")])];
   }
   if(tab==="servers")v=sid?server(D.servers[sid-1]):[el("h2","Выбери сервер"),el("small","✅ есть сотрудник · 🔥 скидка"),grid()];
   if(tab==="profile"){
@@ -198,7 +219,15 @@ function draw(){
     if(!all.length)v.push(el("small","Заявок игроков пока нет"));
   }
   v=extra()||v;
-  if(sid&&tab==="servers"){const sv=D.servers[sid-1];if(sv.mine||D.owner){const p=field("Цена за 55 мин"),acc=field("Счёт для оплаты");p.type="number";p.value=sv.price;acc.value=sv.pay||"";v.push(box(el("div","Цена (раз в 24 часа) и счёт","t"),p,acc,btn("Сохранить",()=>ex("price",{server:sv.id,price:+p.value,pay:acc.value}))))}}
+  if(sid&&tab==="servers"){const sv=D.servers[sid-1];if(sv.mine||D.owner){
+    const p=field("Цена за 1 минуту"),acc=field("Счёт для оплаты"),sum=el("div",null,"t"),old=Math.round(sv.price/55);
+    p.type="number";p.value=old;acc.value=sv.pay||"";
+    const calc=()=>sum.textContent="55 минут = "+num((+p.value===old?sv.price:+p.value*55));p.oninput=calc;calc();
+    v.push(box(el("div","Цена за 1 минуту (менять раз в 24 часа)","t"),p,sum,el("small","Счёт для оплаты"),acc,btn("Сохранить цену",()=>ex("price",{server:sv.id,price:+p.value===old?sv.price:+p.value*55,pay:acc.value}))));
+    const show=x=>x?x.join("-"):"",m=field("11:00-14:00"),e=field("19:00-00:00");
+    m.value=show(sv.shifts.find(x=>x[0]<"15:00"));e.value=show(sv.shifts.find(x=>x[0]>="15:00"));
+    v.push(box(el("div","Мой график (МСК)","t"),el("small","Утро"),m,el("small","Вечер"),e,el("small","Места создаются сами: каждые 45 минут от начала смены."),btn("Сохранить график",()=>call("schedule",{server:sv.id,morning:m.value,evening:e.value}))));
+  }}
   $("m").replaceChildren(...v);
   const m=$("m");m.style.animation="none";if(draw.last!==tab+sid){m.offsetWidth;m.style.animation="";draw.last=tab+sid}
   const tabs=[["home","🏠","Главная"],["servers","🖥","Серверы"],["profile","👤","Профиль"]];
