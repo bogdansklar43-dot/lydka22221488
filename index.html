@@ -42,8 +42,16 @@ nav button{background:none;box-shadow:none;font-size:1rem;border-radius:14px}
 nav button.on{background:#ffb20f26;color:var(--a)}
 main{max-width:30rem;margin:auto;animation:in .3s}
 @keyframes in{from{opacity:0;transform:translateY(12px)}}
+nav{position:static;display:grid;grid-template-columns:1fr 1fr;gap:8px;background:none;border:0;padding:0;margin:18px 0;backdrop-filter:none}
+nav button{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:17px 14px;border-radius:18px;background:#161311b3;border:1px solid var(--l);color:#f4f1ec;font-size:1.25rem}
+nav button::after{content:"→";color:var(--m)}
+nav button.on{background:#5a3d0acc;color:var(--a);border-color:#ffb20f66}
+.tag{width:max-content;max-width:100%;margin:10px auto 6px;color:var(--a);font:700 1.7rem Caveat,cursive;border-bottom:4px solid var(--a);border-radius:50%/0 0 8px 8px}
+h1{font-size:5.4rem}
+body{padding-bottom:30px}
+#msg{position:static;background:none}
 </style></head><body>
-<div id="msg">Загрузка…</div><main id="m"></main><nav id="nav"></nav>
+<main><div class="tag">🔓 Свобода ближе, чем кажется</div><h1>ФСИН<br>ВЫПУСК</h1><nav id="nav"></nav><div id="msg">Загрузка…</div><div id="m"></div></main>
 <script>
 const API="https://uhfleqemtdlpmqlikbgb.supabase.co/functions/v1/api",tg=window.Telegram?.WebApp;
 tg?.ready();tg?.expand();
@@ -116,6 +124,47 @@ function order(o){
   }
   return d;
 }
+let X={chat:[],support:[],coop:[],black:[],staff:false,owner:false};
+const shrink=async f=>{const i=await createImageBitmap(f),k=Math.min(1,1280/i.width),c=el("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.7).split(",")[1]};
+async function ex(action,a){
+  try{
+    const r=await fetch(API.replace(/api$/,"extra"),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({init:tg?.initData,action,a})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error);
+    X=j;if(action){$("msg").textContent="Готово";await call()}draw();return true;
+  }catch(e){$("msg").textContent=e.message;return false}
+}
+const field=ph=>{const i=el("input");i.placeholder=ph;return i};
+const pick=list=>{const s=el("select");list.forEach(([v,t])=>{const o=el("option",t);o.value=v;s.append(o)});return s};
+const nums=()=>Array.from({length:21},(_,i)=>[i+1,"Сервер "+(i+1)]);
+const msg=(who,m)=>box(el("small",who+" · "+when(m.at)),el("div",m.body));
+function extra(){
+  if(tab==="chat"){const i=field("Сообщение команде");return[el("h2","Чат сотрудников"),...X.chat.map(m=>msg(m.who,m)),i,btn("Отправить",()=>ex("chat",{text:i.value}))]}
+  if(tab==="help"){
+    const to=pick([["dev","Написать разработчику"],["staff","Написать ответственному за сервер"]]),s=pick(nums()),i=field("Ваше сообщение");
+    s.hidden=true;to.onchange=()=>s.hidden=to.value!=="staff";
+    return[el("h2","Поддержка"),box(to,s,i,btn("Отправить",()=>ex("support",{target:to.value,server:+s.value,text:i.value}))),...X.support.map(m=>{
+      const d=msg(m.who+(m.nick?" → "+m.nick:"")+(m.server?" · сервер "+m.server:""),m);
+      if(!m.own&&m.who==="Игрок"){const r=field("Ответ");d.append(r,btn("Ответить",()=>ex("reply",{user:m.user,target:m.target,server:m.server,text:r.value})))}
+      return d})];
+  }
+  if(tab==="coop"){
+    const s=pick(nums()),f=["/mn + /c 60","/team_history + /c 60","Трудовая книжка"].map(()=>{const i=el("input");i.type="file";i.accept="image/*";return i});
+    const send=btn("Отправить заявку",async()=>{
+      if(f.some(i=>!i.files[0])){$("msg").textContent="Добавьте все 3 скриншота";return}
+      send.disabled=true;$("msg").textContent="Отправляю…";
+      try{const shots=[];for(const i of f)shots.push(await shrink(i.files[0]));await ex("coop",{server:+s.value,shots})}catch(e){$("msg").textContent="Не удалось прочитать картинку"}
+      send.disabled=false});
+    return[el("h2","Сотрудничество"),box(s,...["/mn + /c 60","/team_history + /c 60","Трудовая книжка"].flatMap((n,i)=>[el("small",n),f[i]]),send)];
+  }
+  if(tab==="admin"){
+    const news=field("Объявление"),id=field("Telegram ID"),why=field("Причина ЧС");
+    return[el("h2","Заявки на сотрудничество"),...(X.coop.length?X.coop.map(r=>{const d=box(el("div",`${r.nick} · сервер ${r.server_id}`,"t"));r.urls.forEach(u=>{const i=el("img");i.src=u;d.append(i)});d.append(btn("Одобрить",()=>ex("decide",{id:r.id,ok:true})),btn("Отклонить",()=>ex("decide",{id:r.id,ok:false}),"alt"));return d}):[el("small","Заявок нет")]),
+      el("h2","Сотрудники"),...D.servers.filter(s=>s.active).map(s=>box(el("div","Сервер "+s.id,"t"),btn("Снять с должности",()=>ex("remove",{server:s.id}),"alt"))),
+      el("h2","Новость"),box(news,btn("Опубликовать",()=>ex("news",{text:news.value}))),
+      el("h2","Чёрный список"),box(id,why,btn("Выдать ЧС",()=>ex("ban",{id:+id.value,text:why.value}))),...X.black.map(b=>box(el("div",`${b.nick||""} ID ${b.telegram_id}`),el("small",b.reason),btn("Снять ЧС",()=>ex("unban",{id:b.telegram_id}),"alt")))];
+  }
+  return null;
+}
 function draw(){
   if(!D)return;
   let v=[];
@@ -123,7 +172,7 @@ function draw(){
   if(tab==="home"){
     const hot=D.servers.filter(s=>s.active&&s.discount);
     const top=el("div",null,"top");top.append(el("span","ФСИН","t"),el("span","ФАН-ПРОЕКТ","badge t"));
-    v=[top,el("div","Свобода ближе, чем кажется","s"),el("h1","Выбери свой сервер"),
+    v=[
       btn("Выбрать сервер и записаться",()=>go("servers")),
       btn("Наш Telegram-канал",()=>tg.openTelegramLink("https://t.me/Closer_to_freedom"),"alt"),
       el("h2","🔥 Горячие скидки"),...(hot.length?hot.map(s=>{const b=box(el("div",`Сервер ${s.id}: −${s.discount}%`,"t"),el("div",num(cost(s,55))+" за 55 мин"));b.onclick=()=>go("servers",s.id);return b}):[el("small","Сейчас скидок нет")]),
@@ -139,11 +188,15 @@ function draw(){
     v=[el("h2","Профиль"),box(el("small","Ник в игре"),i,save),el("h2","Мои заявки"),...(mine.length?mine.map(order):[el("small","Заявок пока нет")])];
   }
   if(tab==="work")v=[el("h2","Заявки игроков"),...D.orders.filter(o=>o.can&&["new","released"].includes(o.status)).map(order)];
+  v=extra()||v;
+  if(sid&&tab==="servers"){const sv=D.servers[sid-1];if(sv.mine||D.owner){const p=field("Цена за 55 мин"),acc=field("Счёт для оплаты");p.type="number";p.value=sv.price;acc.value=sv.pay||"";v.push(box(el("div","Цена (раз в 24 часа) и счёт","t"),p,acc,btn("Сохранить",()=>ex("price",{server:sv.id,price:+p.value,pay:acc.value}))))}}
   $("m").replaceChildren(...v);
   const m=$("m");m.style.animation="none";if(draw.last!==tab+sid){m.offsetWidth;m.style.animation="";draw.last=tab+sid}
   const tabs=[["home","🏠","Главная"],["servers","🖥","Серверы"],["profile","👤","Профиль"]];
-  if(D.owner||D.servers.some(s=>s.mine))tabs.push(["work","⚙️","Кабинет"]);
+  tabs.push(["coop","🤝","Сотрудничество"],["help","💬","Поддержка"]);
+  if(D.owner||D.servers.some(s=>s.mine))tabs.push(["work","⚙️","Кабинет"],["chat","👥","Чат сотрудников"]);
+  if(D.owner)tabs.push(["admin","👑","Управление"]);
   $("nav").replaceChildren(...tabs.map(t=>btn(t[1]+" "+t[2],()=>go(t[0]),tab===t[0]?"on":"")));
 }
-call();
+call().then(()=>ex());
 </script></body></html>
