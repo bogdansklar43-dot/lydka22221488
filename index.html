@@ -69,12 +69,12 @@ button{border-radius:18px;box-shadow:0 3px 0 #b87400}
 <header class="top"><span class="logo">ФСИН</span><span class="badge">ФАН-САЙТ</span><button type="button" id="srvbtn" style="margin-left:auto;background:#161311" onclick="const g=document.getElementById('gate');g.hidden=false;g.style.opacity=1">Сервер</button><button type="button" onclick="document.querySelector('[data-tab=book]').click();document.getElementById('book').scrollIntoView({behavior:'smooth'})">Записаться</button></header>
 <div class="tag t">🔓 Свобода ближе, чем кажется</div>
 <h1>ФСИН<br>выпуск</h1>
-<nav><button data-tab="book">Запись</button><button data-tab="plan">График</button><button data-tab="reg">Регистрация</button><button data-tab="mail">Сообщения</button><button data-tab="help">Поддержка</button><button data-tab="coop">Сотрудничество</button><button id="abtn" data-tab="admin" hidden>Кабинет</button></nav>
+<nav><button data-tab="book">Запись</button><button data-tab="plan">График</button><button data-tab="reg">Профиль</button><button data-tab="mail">Сообщения</button><button data-tab="help">Поддержка</button><button data-tab="coop">Сотрудничество</button><button id="abtn" data-tab="admin" hidden>Кабинет</button></nav>
 <p id="msg" aria-live="polite">Загрузка…</p>
 
 <section id="book">
 <div id="noemp" class="box ne"><div class="t">На данном сервере нет сотрудника</div><p>Запись недоступна. Хотите стать сотрудником?</p><button type="button" onclick="document.querySelector('[data-tab=coop]').click()">Перейти к сотрудничеству</button></div>
-<p id="need" class="box">Сначала пройдите регистрацию на вкладке «Регистрация».</p>
+<p id="need" class="box">Сначала пройдите регистрацию — укажите свой игровой ник на вкладке «Профиль».</p>
 <form id="form" class="box">
 <label for="day">День (время московское)</label><select id="day"></select>
 <label>Время</label><div id="slots"></div>
@@ -94,7 +94,7 @@ button{border-radius:18px;box-shadow:0 3px 0 #b87400}
 <label for="email">Почта</label><input id="email" type="email" required>
 <label for="nick">Ник в игре</label><input id="nick" maxlength="30" required>
 <label><input id="agree" type="checkbox" required style="width:auto"> Согласен: оплата в течение 1 суток после выпуска, иначе пожизненный ЧС</label>
-<button id="rbtn" disabled>Зарегистрироваться</button>
+<button id="rbtn" disabled>Сохранить</button>
 </form></section>
 
 <section id="mail"></section>
@@ -121,13 +121,15 @@ const session=new Promise(async done=>{
   if(s)return done(s);
   const w=document.createElement("div");
   w.style.cssText="position:fixed;inset:0;z-index:30;overflow:auto;padding:40px 16px;background:linear-gradient(#6e4a33,#0d0b0a 70%)";
-  w.innerHTML='<form class="box" style="max-width:24rem;margin:auto"><div class="t">Вход и регистрация</div><label>Почта<input name="email" type="email" required></label><label>Пароль (от 6 символов)<input name="pass" type="password" minlength="6" required></label><button value="in">Войти</button><button value="up">Создать аккаунт</button><p></p></form>';
+  w.innerHTML='<form class="box" style="max-width:24rem;margin:auto"><div class="t">Вход и регистрация</div><label>Почта<input name="email" type="email" required></label><label>Пароль (от 6 символов)<input name="pass" type="password" minlength="6" required></label><label>Ник в игре (только для нового аккаунта)<input name="nick" maxlength="30"></label><p><small>Создавая аккаунт, вы согласны: оплата в течение 1 суток после выпуска, иначе пожизненный ЧС.</small></p><button value="in">Войти</button><button value="up">Создать аккаунт</button><p></p></form>';
   document.body.append(w);
   w.firstChild.onsubmit=async e=>{
     e.preventDefault();
     const f=e.target,p=f.querySelector("p"),cred={email:f.email.value.trim(),password:f.pass.value};
+    const nick=f.nick.value.trim();
+    if(e.submitter?.value==="up"&&!nick){p.textContent="Укажите ник в игре.";return}
     p.textContent="Подождите…";
-    const r=e.submitter?.value==="up"?await sb.auth.signUp({...cred,options:{emailRedirectTo:location.href}}):await sb.auth.signInWithPassword(cred);
+    const r=e.submitter?.value==="up"?await sb.auth.signUp({...cred,options:{emailRedirectTo:location.href,data:{nick}}}):await sb.auth.signInWithPassword(cred);
     if(r.error)p.textContent="Ошибка: "+r.error.message;
     else if(r.data.session){w.remove();done(r.data.session)}
     else p.textContent="Проверьте почту и подтвердите адрес, затем нажмите «Войти».";
@@ -169,7 +171,11 @@ const user={
   id:async()=>(await session).user.id,
   isOwner:async()=>!!ok(await sb.from("admins").select("uid").maybeSingle())
 };
-window.claude={use:async n=>{await session;return{db,user,assets}[n]}};
+const ready=session.then(async s=>{
+  const nick=s.user.user_metadata?.nick;
+  if(nick)await sb.from("docs").upsert({col:"users",id:s.user.id,data:{email:s.user.email,nick,since:Date.now()}},{onConflict:"col,id",ignoreDuplicates:true});
+});
+window.claude={use:async n=>{await ready;return{db,user,assets}[n]}};
 new MutationObserver(()=>document.querySelectorAll('img[src^="/_blob/"]').forEach(async img=>{
   const path=decodeURIComponent(img.getAttribute("src").slice(7));img.removeAttribute("src");
   const r=await sb.storage.from("shots").createSignedUrl(path,3600);if(r.data)img.src=r.data.signedUrl;
