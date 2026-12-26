@@ -2,11 +2,12 @@
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ФСИН Выпуск</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed&family=Sofia+Sans+Extra+Condensed:ital,wght@1,900&family=Caveat:wght@700&display=swap">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--a:#ffb20f;--bg:#121316;--c:#1d1f24;--l:#ffffff1a;--m:#9a9da5}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at 50% -60px,#6b4a1a,var(--bg) 340px) var(--bg);color:#f3f1ec;font:16px/1.4 system-ui,sans-serif;padding:14px 14px 90px}
+body{margin:0;background:radial-gradient(circle at 50% -60px,#6b4a1a,var(--bg) 340px) var(--bg);color:#f3f1ec;font:16px/1.4 system-ui,sans-serif;padding:14px 14px 100px}
 h1,h2,button,.t{font-style:italic;font-weight:900;text-transform:uppercase}
 h1{margin:6px 0 0;font-size:2.4rem;text-align:center;line-height:1}
 .s{text-align:center;color:var(--a);margin-bottom:14px}
@@ -21,6 +22,26 @@ nav button{background:none;color:var(--m);font-size:.75rem;margin:0;padding:8px 
 nav button.on{color:var(--a)}
 img{max-width:100%;border-radius:10px;margin-top:8px}
 #msg{position:sticky;top:0;color:var(--a);background:var(--bg);text-align:center}
+body{font-family:"Fira Sans Condensed",sans-serif;background:radial-gradient(ellipse at 50% 60px,#e0a86055,transparent 320px),linear-gradient(#80593c,#4a2d1c 220px,#1c120d 480px,#0d0b0a 800px);background-color:#0d0b0a;min-height:100vh}
+h1,h2,button,.t{font-family:"Sofia Sans Extra Condensed",sans-serif;letter-spacing:.3px}
+button,.t{font-size:1.3rem}
+h1{font-size:4.6rem;line-height:.85;text-shadow:0 5px 20px #0009}
+h2{font-size:1.9rem;margin:22px 0 4px}
+.s{font:700 1.6rem Caveat,cursive;margin:10px auto 16px;width:max-content;max-width:100%;border-bottom:4px solid var(--a);border-radius:50%/0 0 8px 8px;transform:rotate(-2deg)}
+.box{background:#1b1512d9;border-radius:20px;box-shadow:0 8px 22px #0007}
+button{border-radius:18px;background:linear-gradient(#ffc12e,#ffa60a);box-shadow:0 4px 0 #a86a00,0 8px 18px #ffb20f40;padding:14px}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #a86a00}
+button:disabled{box-shadow:none}
+button.alt{background:#1f1c1ad9;box-shadow:none}
+input,select{border-radius:14px;background:#0007}
+.g button{padding:13px 0}
+.top{display:flex;align-items:center;gap:10px;margin:-14px -14px 18px;padding:12px 14px;background:#0005}
+.badge{background:repeating-linear-gradient(115deg,#b31808 0 22px,#c92a1b 22px 30px);border-radius:10px;padding:6px 12px}
+nav{background:#141211f2;backdrop-filter:blur(10px);border-radius:22px 22px 0 0;z-index:5}
+nav button{background:none;box-shadow:none;font-size:1rem;border-radius:14px}
+nav button.on{background:#ffb20f26;color:var(--a)}
+main{max-width:30rem;margin:auto;animation:in .3s}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
 </style></head><body>
 <div id="msg">Загрузка…</div><main id="m"></main><nav id="nav"></nav>
 <script>
@@ -101,7 +122,8 @@ function draw(){
   const grid=()=>{const g=el("div",null,"g");D.servers.forEach(s=>g.append(btn(`${s.id}${s.discount?" 🔥":s.active?" ✅":""}`,()=>go("servers",s.id),s.active?"":"alt")));return g};
   if(tab==="home"){
     const hot=D.servers.filter(s=>s.active&&s.discount);
-    v=[el("h1","ФСИН Выпуск"),el("div","Свобода ближе, чем кажется","s"),
+    const top=el("div",null,"top");top.append(el("span","ФСИН","t"),el("span","ФАН-ПРОЕКТ","badge t"));
+    v=[top,el("div","Свобода ближе, чем кажется","s"),el("h1","Выбери свой сервер"),
       btn("Выбрать сервер и записаться",()=>go("servers")),
       btn("Наш Telegram-канал",()=>tg.openTelegramLink("https://t.me/Closer_to_freedom"),"alt"),
       el("h2","🔥 Горячие скидки"),...(hot.length?hot.map(s=>{const b=box(el("div",`Сервер ${s.id}: −${s.discount}%`,"t"),el("div",num(cost(s,55))+" за 55 мин"));b.onclick=()=>go("servers",s.id);return b}):[el("small","Сейчас скидок нет")]),
@@ -118,6 +140,7 @@ function draw(){
   }
   if(tab==="work")v=[el("h2","Заявки игроков"),...D.orders.filter(o=>o.can&&["new","released"].includes(o.status)).map(order)];
   $("m").replaceChildren(...v);
+  const m=$("m");m.style.animation="none";if(draw.last!==tab+sid){m.offsetWidth;m.style.animation="";draw.last=tab+sid}
   const tabs=[["home","🏠","Главная"],["servers","🖥","Серверы"],["profile","👤","Профиль"]];
   if(D.owner||D.servers.some(s=>s.mine))tabs.push(["work","⚙️","Кабинет"]);
   $("nav").replaceChildren(...tabs.map(t=>btn(t[1]+" "+t[2],()=>go(t[0]),tab===t[0]?"on":"")));
