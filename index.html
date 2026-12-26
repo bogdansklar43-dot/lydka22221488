@@ -187,7 +187,16 @@ function draw(){
     const mine=D.orders.filter(o=>o.telegram_id===D.me);
     v=[el("h2","Профиль"),box(el("small","Ник в игре"),i,save),el("h2","Мои заявки"),...(mine.length?mine.map(order):[el("small","Заявок пока нет")])];
   }
-  if(tab==="work")v=[el("h2","Заявки игроков"),...D.orders.filter(o=>o.can&&["new","released"].includes(o.status)).map(order)];
+  if(tab==="work"){
+    const all=D.orders.filter(o=>o.can),n=st=>all.filter(o=>o.status===st).length;
+    const lists=[["new","🕘 Ждут выпуска"],["released","💳 Ждут оплаты"],["paid","✅ Оплачены"]];
+    const mine=D.servers.filter(s=>s.mine);
+    v=[el("h2","Заявки игроков"),box(el("div",lists.map(([k,t])=>t+": "+n(k)).join(" · "))),btn("🔄 Обновить",()=>call(),"alt")];
+    if(!D.servers.some(s=>s.active))v.push(box(el("div","Запись пока закрыта","t"),el("div","Ни на одном сервере нет сотрудника. Выберите свой сервер и нажмите «Стать сотрудником»."),btn("Выбрать сервер",()=>go("servers"))));
+    mine.forEach(s=>v.push(btn("⚙️ Мой сервер "+s.id+": цена и скидки",()=>go("servers",s.id),"alt")));
+    lists.forEach(([k,t])=>{const l=all.filter(o=>o.status===k);if(l.length)v.push(el("h2",t),...l.map(order))});
+    if(!all.length)v.push(el("small","Заявок игроков пока нет"));
+  }
   v=extra()||v;
   if(sid&&tab==="servers"){const sv=D.servers[sid-1];if(sv.mine||D.owner){const p=field("Цена за 55 мин"),acc=field("Счёт для оплаты");p.type="number";p.value=sv.price;acc.value=sv.pay||"";v.push(box(el("div","Цена (раз в 24 часа) и счёт","t"),p,acc,btn("Сохранить",()=>ex("price",{server:sv.id,price:+p.value,pay:acc.value}))))}}
   $("m").replaceChildren(...v);
@@ -196,7 +205,11 @@ function draw(){
   tabs.push(["coop","🤝","Сотрудничество"],["help","💬","Поддержка"]);
   if(D.owner||D.servers.some(s=>s.mine))tabs.push(["work","⚙️","Кабинет"],["chat","👥","Чат сотрудников"]);
   if(D.owner)tabs.push(["admin","👑","Управление"]);
-  $("nav").replaceChildren(...tabs.map(t=>btn(t[1]+" "+t[2],()=>go(t[0]),tab===t[0]?"on":"")));
+  const own=["work","chat","admin"],links=[];
+  tabs.forEach(t=>{if(t[0]===own.find(k=>tabs.some(x=>x[0]===k))){const h=el("div",D.owner?"👑 Панель разработчика":"⚙️ Панель сотрудника","t");h.style.gridColumn="1/-1";links.push(h)}
+    links.push(btn(t[1]+" "+t[2]+(t[0]==="work"?" ("+D.orders.filter(o=>o.can&&o.status==="new").length+")":""),()=>{go(t[0]);$("m").scrollIntoView({behavior:"smooth"})},tab===t[0]?"on":""))});
+  $("nav").replaceChildren(...links);
 }
 call().then(()=>ex());
+setInterval(()=>{if(!document.hidden&&tab==="work"&&document.activeElement.tagName!=="INPUT")call()},20000);
 </script></body></html>
