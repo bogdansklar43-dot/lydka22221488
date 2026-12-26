@@ -88,11 +88,12 @@ function post(n){
   const d=el("div",null,"post "+n.kind+(staff&&!hired?" off":""));
   if(num){const p=el("div",null,"pic");p.append(el("small","СЕРВЕР"),el("b",num),el("span",staff?(hired?"ОТКРЫТ":"ЗАКРЫТ"):"ФСИН"));d.append(p)}
   const t=el("div",null,"txt");t.append(el("div",title,"t"),el("div",hired?"На сервере "+num+" появился сотрудник. Запись открыта!":n.body),el("small","🕒 "+when(n.created_at)));
-  d.append(t);if(num){d.onclick=()=>go("servers",+num)}return d;
+  d.append(t);if(num){d.onclick=()=>go(n.kind==="schedule"?"graph":"servers",+num)}return d;
 }
 function server(s){
   const choose=el("select");D.servers.forEach(x=>{const o=el("option",`Сервер ${x.id}${x.active?"":" — нет сотрудника"}`);o.value=x.id;choose.append(o)});choose.value=s.id;choose.onchange=()=>go("servers",+choose.value);
   const out=[el("h2","Запись"),choose,box(el("div",s.active?"Сотрудник активен":"Нет сотрудника","t"),el("div",`1 минута: ${num(cost(s,1))}${s.discount?` (скидка ${s.discount}%)`:""}`),el("small",`55 минут: ${num(cost(s,55))}`))];
+  if(s.mine)return[el("h2","Запись"),choose,box(el("div","Это ваш сервер "+s.id,"t"),el("p","Записаться к себе нельзя."),btn("⚙️ Настройки сервера",()=>go("srv",s.id)))];
   if(!s.active){const o=box(el("div","Здесь пока нет сотрудника","t"),el("p","Хотите выпускать игроков на сервере "+s.id+"? Подайте заявку, и после одобрения сервер станет вашим."),btn("🤝 Стать сотрудником",()=>{coopSid=s.id;go("coop")}));return out.concat(o,btn("Назад к серверам",()=>go("servers"),"alt"))}
   if(D.banned)return out.concat(box(el("div","Вы в чёрном списке, запись недоступна.")));
   if(!D.user.nick)return out.concat(btn("Укажите ник в Профиле",()=>go("profile")));
@@ -132,6 +133,14 @@ async function sale(server,value,hours){
   const r=await fetch(API.replace(/api$/,"sale"),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({init:tg?.initData,server,value,hours})});
   const j=await r.json();if(!r.ok)throw new Error(j.error);return j;
 }
+function lock(b,until){
+  const label=b.textContent,end=Date.parse(until||0),was=b.disabled;
+  const tick=()=>{const left=Math.ceil((end-Date.now())/1000);
+    if(!(left>0)){b.disabled=was;b.textContent=label;return}
+    b.disabled=true;b.textContent="⏳ "+[left/3600,left/60%60,left%60].map(x=>String(Math.floor(x)).padStart(2,"0")).join(":");
+    setTimeout(()=>{if(b.isConnected)tick()},1000)};
+  tick();
+}
 function panel(s,part){
   if(part==="srv"){
     const out=[];
@@ -145,14 +154,17 @@ function panel(s,part){
     const calc=()=>sum.textContent="55 минут = "+num(Math.round(s.price*(100-pct.value)/100));pct.onchange=calc;calc();
     const run=async(v,h)=>{$("msg").textContent="Отправляю…";try{await sale(s.id,v,h);await call();$("msg").textContent=v?"Скидка включена":"Скидка выключена"}catch(e){$("msg").textContent=e.message}};
     if(s.discount)sale(s.id).then(j=>{if(j.until)info.textContent+=", действует до "+when(j.until)}).catch(()=>{});
-    const off=btn("Выключить скидку",()=>run(0),"alt");off.disabled=!s.discount;
-    return[el("h2","Скидка"),box(info,el("small","На сколько времени"),hours,el("small","Размер скидки"),pct,sum,btn("Включить",()=>run(+pct.value,+hours.value)),off,el("small","Изменить или выключить можно не раньше чем через 1 час."))];
+    const off=btn("Выключить скидку",()=>run(0),"alt"),on=btn("Включить",()=>run(+pct.value,+hours.value));off.disabled=on.disabled=true;
+    sale(s.id).then(j=>{on.disabled=false;off.disabled=!s.discount;lock(on,j.discountLock);lock(off,j.discountLock)}).catch(e=>$("msg").textContent=e.message);
+    return[el("h2","Скидка"),box(info,el("small","На сколько времени"),hours,el("small","Размер скидки"),pct,sum,on,off,el("small","Изменить или выключить можно не раньше чем через 1 час."))];
   }
   if(part==="price"){
     const p=field("Цена за 1 минуту"),acc=field("Счёт для оплаты"),sum=el("div",null,"t"),old=Math.round(s.price/55);
     p.type="number";p.value=old;acc.value=s.pay||"";
     const val=()=>+p.value===old?s.price:+p.value*55,calc=()=>sum.textContent="55 минут = "+num(val());p.oninput=calc;calc();
-    return[el("h2","Цена"),box(el("small","Цена за 1 минуту (менять раз в 24 часа)"),p,sum,el("small","Счёт для оплаты"),acc,btn("Сохранить",()=>ex("price",{server:s.id,price:val(),pay:acc.value})))];
+    const save=btn("Сохранить цену",()=>ex("price",{server:s.id,price:val(),pay:s.pay||""}));save.disabled=true;
+    sale(s.id).then(j=>{save.disabled=false;lock(save,j.priceLock)}).catch(e=>$("msg").textContent=e.message);
+    return[el("h2","Цена"),box(el("small","Цена за 1 минуту (менять раз в 24 часа)"),p,sum,save),box(el("small","Счёт для оплаты"),acc,btn("Сохранить счёт",()=>ex("price",{server:s.id,price:s.price,pay:acc.value})))];
   }
   const show=x=>x?x.join("-"):"",m=field("11:00-14:00"),e=field("19:00-00:00");
   m.value=show(s.shifts.find(x=>x[0]<"15:00"));e.value=show(s.shifts.find(x=>x[0]>="15:00"));
@@ -187,15 +199,34 @@ const field=ph=>{const i=el("input");i.placeholder=ph;return i};
 const pick=list=>{const s=el("select");list.forEach(([v,t])=>{const o=el("option",t);o.value=v;s.append(o)});return s};
 const nums=()=>Array.from({length:21},(_,i)=>[i+1,"Сервер "+(i+1)]);
 const msg=(who,m)=>box(el("small",who+" · "+when(m.at)),el("div",m.body));
+let dkey="";const drafts={};
+const incoming=m=>m.own?m.who!=="Игрок":m.who==="Игрок";
+const dialogs=()=>X.support.reduce((o,m)=>{(o[(m.own?"me":m.user)+"|"+m.target+"|"+m.server]??=[]).push(m);return o},{});
+const unread=(k,l)=>l.filter(m=>incoming(m)&&m.at>(localStorage.getItem("seen:"+k)||"")).length;
+const title=m=>m.own?(m.target==="dev"?"Разработчик":"Ответственный · сервер "+m.server):m.nick+(m.server?" · сервер "+m.server:"");
+function badge(){
+  const n=Object.entries(dialogs()).reduce((a,[k,l])=>a+unread(k,l),0);
+  document.querySelectorAll("#nav button").forEach(b=>{if(b.textContent.includes("Поддержка"))b.textContent="💬 Поддержка"+(n?" 🔴 "+n:"")});
+}
 function extra(){
   if(tab==="chat"){const i=field("Сообщение команде");return[el("h2","Чат сотрудников"),...X.chat.map(m=>msg(m.who,m)),i,btn("Отправить",()=>ex("chat",{text:i.value}))]}
   if(tab==="help"){
-    const to=pick([["dev","Написать разработчику"],["staff","Написать ответственному за сервер"]]),s=pick(nums()),i=field("Ваше сообщение");
-    s.hidden=true;to.onchange=()=>s.hidden=to.value!=="staff";
-    return[el("h2","Поддержка"),box(to,s,i,btn("Отправить",()=>ex("support",{target:to.value,server:+s.value,text:i.value}))),...X.support.map(m=>{
-      const d=msg(m.who+(m.nick?" → "+m.nick:"")+(m.server?" · сервер "+m.server:""),m);
-      if(!m.own&&m.who==="Игрок"){const r=field("Ответ");d.append(r,btn("Ответить",()=>ex("reply",{user:m.user,target:m.target,server:m.server,text:r.value})))}
-      return d})];
+    const to=pick([["dev","Написать разработчику"],["staff","Написать ответственному за сервер"]]),sv=pick(nums()),t=field("Ваше сообщение");
+    sv.hidden=true;to.onchange=()=>sv.hidden=to.value!=="staff";
+    const send=btn("Отправить",async()=>{const srv=to.value==="staff"?+sv.value:null;if(await ex("support",{target:to.value,server:+sv.value,text:t.value})){dkey="me|"+to.value+"|"+srv;go("dlg")}});
+    const list=Object.entries(dialogs()).sort((a,b)=>b[1].at(-1).at.localeCompare(a[1].at(-1).at));
+    return[el("h2","Поддержка"),el("h2","Диалоги"),...(list.length?list.map(([k,l])=>{
+      const n=unread(k,l),d=box(el("div",(n?`🔴 ${n} · `:"💬 ")+title(l[0]),"t"),el("div",l.at(-1).body.slice(0,60)),el("small",when(l.at(-1).at)));
+      d.onclick=()=>{dkey=k;go("dlg")};return d}):[el("small","Диалогов пока нет")]),el("h2","Новое обращение"),box(to,sv,t,send)];
+  }
+  if(tab==="dlg"){
+    const l=dialogs()[dkey];if(!l)return[btn("← Все диалоги",()=>go("help"),"alt")];
+    const m=l[0],t=field("Сообщение");t.value=drafts[dkey]||"";t.oninput=()=>drafts[dkey]=t.value;
+    localStorage.setItem("seen:"+dkey,l.at(-1).at);
+    const send=btn("Отправить",async()=>{const text=t.value.trim();if(!text)return;send.disabled=true;delete drafts[dkey];
+      const ok=await ex(m.own?"support":"reply",{user:m.user,target:m.target,server:m.server,text});if(!ok){drafts[dkey]=text;send.disabled=false}});
+    return[btn("← Все диалоги",()=>go("help"),"alt"),el("h2",title(m)),...l.map(x=>{const d=box(el("small",x.who+" · "+when(x.at)),el("div",x.body));
+      if(incoming(x))d.style.marginRight="40px";else{d.style.marginLeft="40px";d.style.background="#3d2c0c"}return d}),t,send];
   }
   if(tab==="coop"){
     const s=pick(nums());s.value=coopSid;s.onchange=()=>coopSid=+s.value;const f=["/mn + /c 60","/team_history + /c 60","Трудовая книжка"].map(()=>{const i=el("input");i.type="file";i.accept="image/*";return i});
@@ -255,12 +286,27 @@ function draw(){
   }
   if(["sale","sched","price"].includes(tab)){const cur=D.servers[sid-1];v=[btn("← Настройки сервера "+sid,()=>go("srv",sid),"alt"),...(cur.mine||D.owner&&cur.active?panel(cur,tab):[])]}
   if(staff&&["work","srv","chat","admin"].includes(tab))v=[btn("← Мои настройки",()=>go("settings"),"alt"),...v];
+  if(tab==="graph"){
+    const g=D.servers[sid-1],days=["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"];
+    v=[el("h2","График · сервер "+sid),...(g.active?days.map((n,i)=>box(el("div",n,"t"),el("div",g.days.includes(i+1)?g.shifts.map(x=>x.join("–").replace("24:00","00:00")).join(", ")+" МСК":"Выходной"))):[box(el("div","Нет сотрудника"))]),
+      ...(g.active&&!g.mine?[btn("📝 Записаться",()=>go("servers",sid))]:[]),btn("← К новостям",()=>go("home"),"alt")];
+  }
   $("m").replaceChildren(...v);
   const m=$("m");m.style.animation="none";if(draw.last!==tab+sid){m.offsetWidth;m.style.animation="";draw.last=tab+sid}
   const tabs=[["home","🏠","Главная"],["servers","📝","Запись"],["profile","👤","Профиль"],["coop","🤝","Сотрудничество"],["help","💬","Поддержка"]];
   if(staff)tabs.push(["settings","⚙️","Мои настройки"+(fresh?` (${fresh})`:"")]);
-  $("nav").replaceChildren(...tabs.map(t=>btn(t[1]+" "+t[2],()=>{go(t[0]);if(t[0]!=="home")$("m").scrollIntoView({behavior:"smooth"})},tab===t[0]||t[0]==="settings"&&["work","srv","chat","admin","sale","sched","price"].includes(tab)?"on":"")));
+  $("nav").replaceChildren(...tabs.map(t=>btn(t[1]+" "+t[2],()=>{go(t[0]);if(t[0]!=="home")$("m").scrollIntoView({behavior:"smooth"})},tab===t[0]||t[0]==="help"&&tab==="dlg"||t[0]==="settings"&&["work","srv","chat","admin","sale","sched","price"].includes(tab)?"on":"")));
+  badge();
 }
 call().then(()=>ex());
+setInterval(async()=>{
+  if(document.hidden||!D)return;
+  try{const r=await fetch(API.replace(/api$/,"extra"),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({init:tg?.initData})});
+    if(!r.ok)return;const j=await r.json(),changed=JSON.stringify(j.support)!==JSON.stringify(X.support);X=j;
+    if(!changed)return;
+    const typing=["INPUT","SELECT"].includes(document.activeElement.tagName);
+    if(tab==="dlg"){draw();if(typing)$("m").querySelector("input")?.focus()}else if(tab==="help"&&!typing)draw();else badge();
+  }catch(e){}
+},12000);
 setInterval(()=>{if(!document.hidden&&tab==="work"&&document.activeElement.tagName!=="INPUT")call()},20000);
 </script></body></html>
