@@ -130,7 +130,12 @@ const session=new Promise(async done=>{
     if(e.submitter?.value==="up"&&!nick){p.textContent="Укажите ник в игре.";return}
     p.textContent="Подождите…";
     const r=e.submitter?.value==="up"?await sb.auth.signUp({...cred,options:{emailRedirectTo:location.href,data:{nick}}}):await sb.auth.signInWithPassword(cred);
-    if(r.error)p.textContent="Ошибка: "+r.error.message;
+    if(r.error){const m=r.error.message;p.textContent=
+      /rate limit|security purposes/i.test(m)?"Сейчас система перегружена, попробуйте позже.":
+      /invalid login/i.test(m)?"Неверная почта или пароль.":
+      /already registered/i.test(m)?"Такой аккаунт уже есть, нажмите «Войти».":
+      /not confirmed/i.test(m)?"Почта не подтверждена. Проверьте письмо.":
+      "Не получилось, попробуйте позже."}
     else if(r.data.session){w.remove();done(r.data.session)}
     else p.textContent="Проверьте почту и подтвердите адрес, затем нажмите «Войти».";
   };
