@@ -59,15 +59,23 @@ body{padding-bottom:30px}
 .pic span{background:#1b1100;color:#ffc12e;border-radius:8px;padding:2px 14px;font-size:1.2rem}
 .off .pic{filter:grayscale(1) brightness(.7)}
 .txt{padding:12px 14px}
-body.winter{--a:#7fd4ff;--c:#16273a;background:radial-gradient(ellipse at 50% 60px,#bfe6ff55,transparent 320px),linear-gradient(#3f6f99,#1d3550 240px,#0b1522 520px,#081018);background-color:#081018}
-body.winter button:not(.alt){background:linear-gradient(#bfeaff,#62c2f5);box-shadow:0 4px 0 #2b7fb0,0 8px 18px #7fd4ff40;color:#06243a}
-body.winter nav button,body.winter button.alt{background:#10243acc;color:#eef7ff;box-shadow:none}
-body.winter nav button.on{background:#1d4a6e;color:var(--a);border-color:var(--a)}
-body.winter .box,body.winter .post{background:#122338e6;border-color:#bfe6ff33}
-body.winter .pic{background:linear-gradient(135deg,#d8f3ff,#3a8fd0)}
-body.winter::after{content:"";position:fixed;inset:-200px 0 0;pointer-events:none;z-index:9;opacity:.55;background:radial-gradient(3px 3px at 30px 40px,#fff,#0000),radial-gradient(2px 2px at 120px 130px,#fff,#0000),radial-gradient(2px 2px at 80px 180px,#fff,#0000),radial-gradient(3px 3px at 170px 70px,#fff,#0000);background-size:200px 200px;animation:snow 9s linear infinite}
-@keyframes snow{to{transform:translateY(200px)}}
-@media(prefers-reduced-motion:reduce){body.winter::after{animation:none}}
+body.winter{--a:#ffb20f;--c:#152238;--l:#cfe6ff2b;background:radial-gradient(circle at 82% 70px,#fff7d6 0 26px,#ffe9a955 27px,#0000 90px),radial-gradient(ellipse at 50% 190px,#ff9d2e55,#0000 300px),linear-gradient(#0a1530,#1d3a63 260px,#142541 480px,#080d17 900px);background-color:#080d17}
+body.winter::before{content:"";position:absolute;left:0;right:0;top:0;height:30px;background:radial-gradient(circle at 12px 16px,#ff4d4d 0 5px,#ff4d4d55 6px,#0000 11px),radial-gradient(circle at 36px 21px,#ffc12e 0 5px,#ffc12e55 6px,#0000 11px),radial-gradient(circle at 60px 16px,#4ade80 0 5px,#4ade8055 6px,#0000 11px),radial-gradient(circle at 84px 21px,#60c5ff 0 5px,#60c5ff55 6px,#0000 11px),linear-gradient(#0000 9px,#2c3b4f 9px 11px,#0000 11px);background-size:96px 30px;animation:lights 1.4s ease-in-out infinite alternate}
+@keyframes lights{to{filter:brightness(1.7) hue-rotate(25deg)}}
+body.winter .box,body.winter .post{position:relative;background:linear-gradient(165deg,#1d2f4ce8,#101a2ce8);border-color:var(--l);box-shadow:0 10px 26px #0009}
+body.winter .box::before{content:"";position:absolute;left:12px;right:12px;top:-5px;height:11px;border-radius:12px;background:radial-gradient(circle at 12px 2px,#f4faff 0 8px,#0000 9px) 0 0/30px 12px,linear-gradient(#f4faff 0 6px,#0000 6px)}
+body.winter nav button,body.winter button.alt{background:#132240d9;border:1px solid var(--l);border-top:3px solid #eaf6ff;color:#f3f8ff;box-shadow:0 5px 14px #0007}
+body.winter nav button.on{background:linear-gradient(#ffc12e,#ff9f0a);color:#1b1100;border-color:#fff}
+body.winter nav button.on::after{color:#1b1100}
+body.winter button:not(.alt):not(nav button){border-top:3px solid #fff}
+body.winter h1{color:#fff;text-shadow:0 4px 0 #35659b,0 0 30px #9fd4ff88}
+body.winter .tag{color:#ffd25a;text-shadow:0 0 14px #ffb20faa}
+body.winter .pic{background:repeating-linear-gradient(115deg,#0000 0 22px,#ffffff1f 22px 30px),linear-gradient(135deg,#2f6fb5,#0d2142)}
+body.winter .pic b{text-shadow:0 6px 0 #ffb20f}body.winter .pic small{color:#dff1ff}
+body.winter main::after{content:"🎄 🎁 ⛄ 🎁 🎄";display:block;text-align:center;font-size:2.2rem;margin-top:22px;padding-bottom:10px;border-bottom:14px solid #eaf6ff;border-radius:50%/0 0 14px 14px}
+body.winter::after{content:"";position:fixed;inset:-400px 0 0;pointer-events:none;z-index:9;opacity:.7;background:radial-gradient(3px 3px at 30px 40px,#fff,#0000) 0 0/200px 200px,radial-gradient(2px 2px at 120px 130px,#fff,#0000) 0 0/200px 200px,radial-gradient(4px 4px at 90px 60px,#ffffffaa,#0000) 0 0/400px 400px,radial-gradient(1.5px 1.5px at 60px 150px,#fff,#0000) 0 0/200px 200px,radial-gradient(3px 3px at 310px 250px,#fff,#0000) 0 0/400px 400px;animation:snow 14s linear infinite}
+@keyframes snow{to{transform:translate(0,400px)}}
+@media(prefers-reduced-motion:reduce){body.winter::after,body.winter::before{animation:none}}
 </style></head><body>
 <main><div class="tag">🔓 Свобода ближе, чем кажется</div><h1>ФСИН<br>ВЫПУСК</h1><nav id="nav"></nav><div id="msg">Загрузка…</div><div id="m"></div></main>
 <script>
@@ -89,7 +97,7 @@ async function call(action,a){
     D=j;$("msg").textContent=action?"Готово":"";draw();return true;
   }catch(e){$("msg").textContent=e.message;return false}
 }
-const go=(t,s)=>{tab=t;sid=s??null;draw();if(["work","admin","profile","a_staff","a_jal"].includes(t))more();if(["admin","a_staff"].includes(t))ex();scrollTo(0,0)};
+const go=(t,s)=>{tab=t;sid=s??null;draw();if(["work","admin","profile","a_staff","a_jal"].includes(t))more();if(["admin","a_staff","chat"].includes(t))ex();scrollTo(0,0)};
 let coopSid=1;
 function post(n){
   const [body,img]=n.body.split("\n[img]");n={...n,body};
@@ -289,6 +297,20 @@ function backButton(on){
   if(!backButton.set){backButton.set=true;b.onClick(()=>go("admin"))}
   on?b.show():b.hide();return tg.isVersionAtLeast("6.1");
 }
+const TEMPLATES=[["ОБНОВЛЕНИЕ","🚀","#7b4dd6","#24104f"],["ТЕХНИЧЕСКИЕ РАБОТЫ","🛠","#ff9d0a","#5a2b00"],["АКЦИЯ","🔥","#e0233c","#4d0414"],
+  ["НАБОР СОТРУДНИКОВ","👮","#2f7de0","#0d2350"],["ВАЖНО","⚠️","#d9480f","#3a1000"],["ВЫХОДНОЙ","😴","#5b6577","#171c27"],["МЫ СНОВА РАБОТАЕМ","✅","#22a366","#063a22"],["С ПРАЗДНИКОМ","🎄","#1f8fbf","#06283d"]];
+function banner([title,icon,a,b]){
+  const c=document.createElement("canvas"),x=c.getContext("2d");c.width=1280;c.height=720;
+  const g=x.createLinearGradient(0,0,1280,720);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,1280,720);
+  x.fillStyle="#ffffff14";for(let i=-720;i<1280;i+=110){x.beginPath();x.moveTo(i,720);x.lineTo(i+55,720);x.lineTo(i+775,0);x.lineTo(i+720,0);x.fill()}
+  for(let i=0;i<1280;i+=80){x.fillStyle="#ffb20f";x.beginPath();x.moveTo(i,720);x.lineTo(i+40,720);x.lineTo(i+80,672);x.lineTo(i+40,672);x.fill()}
+  x.textAlign="center";x.textBaseline="middle";x.font="190px sans-serif";x.fillStyle="#fff";x.fillText(icon,640,200);
+  const font=n=>`italic 900 ${n}px "Sofia Sans Extra Condensed",sans-serif`;let n=210;x.font=font(n);
+  while(x.measureText(title).width>1160){n-=6;x.font=font(n)}
+  x.shadowColor="#0009";x.shadowOffsetY=10;x.shadowBlur=18;x.fillText(title,640,430);
+  x.font=font(70);x.fillStyle="#ffd25a";x.fillText("ФСИН ВЫПУСК",640,590);
+  return c.toDataURL("image/jpeg",.82);
+}
 function adminPage(){
   const back=btn("← Управление проектом",()=>go("admin"),"alt"),head=t=>[back,el("h2",t)];
   if(tab==="admin")return[el("h2","Управление проектом"),...[["🚫 Чёрный список","a_ban"],["👀 Как выглядит очередь","a_queue"],["👮 Сотрудники","a_staff"],["📰 Сделать новость","a_news"],["⚠️ Жалобы","a_jal"],["🎨 Дизайн сайта","a_theme"]].map(([t,k])=>btn(t+(k==="a_staff"&&X.coop.length?` (${X.coop.length})`:k==="a_jal"&&M.complaints.length?` (${M.complaints.length})`:""),()=>go(k),"alt"))];
@@ -302,15 +324,21 @@ function adminPage(){
     el("h2","Заявки на сотрудничество"),...(X.coop.length?X.coop.map(r=>{const d=box(el("div",`${r.nick} · сервер ${r.server_id}`,"t"));r.urls.forEach(u=>{const i=el("img");i.src=u;d.append(i)});d.append(btn("Одобрить",()=>ex("decide",{id:r.id,ok:true})),btn("Отклонить",()=>ex("decide",{id:r.id,ok:false}),"alt"));return d}):[el("small","Заявок нет")])];
   if(tab==="a_news"){
     const t=el("textarea"),f=el("input");t.placeholder="Текст новости";t.rows=5;t.maxLength=800;t.style.cssText="width:100%;padding:12px;border-radius:14px;background:#0007;color:inherit;font:inherit";f.type="file";f.accept="image/*";
+    let chosen=null;
+    const preview=el("img"),row=el("div",null,"slots");preview.hidden=true;row.style.gridTemplateColumns="1fr 1fr";
+    const show=src=>{chosen=src;preview.hidden=!src;if(src)preview.src=src};
+    TEMPLATES.forEach(tp=>row.append(btn(tp[1]+" "+tp[0],()=>{f.value="";show(banner(tp));if(!t.value.trim())t.value=tp[0][0]+tp[0].slice(1).toLowerCase()+"."},"alt")));
+    f.onchange=()=>show(null);
+    const clear=btn("Убрать картинку",()=>{f.value="";show(null)},"alt");
     const send=btn("Опубликовать",async()=>{
       send.disabled=true;$("msg").textContent="Отправляю…";
-      try{const photo=f.files[0]?await shrink(f.files[0]):null;
+      try{const photo=f.files[0]?await shrink(f.files[0]):chosen?chosen.split(",")[1]:null;
         const r=await fetch(API.replace(/api$/,"post"),{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({init:tg?.initData,text:t.value,photo})});
         const j=await r.json();if(!r.ok)throw new Error(j.error);
-        t.value="";f.value="";await call();$("msg").textContent="Новость опубликована";
+        t.value="";f.value="";show(null);await call();$("msg").textContent="Новость опубликована";
       }catch(e){$("msg").textContent=e.message}
       send.disabled=false});
-    return[...head("Новость"),box(t,el("small","Фото (по желанию)"),f,send)];
+    return[...head("Новость"),box(el("div","Готовые картинки","t"),row,preview,clear,el("small","Или своё фото"),f,t,send)];
   }
   if(tab==="a_jal")return[...head("Жалобы"),...(M.complaints.length?M.complaints.map(c=>box(el("div","Сервер "+c.server_id,"t"),el("div",c.body),el("small",when(c.created_at)),btn("Закрыть жалобу",()=>more("close",{id:c.id}),"alt"))):[el("small","Жалоб нет")])];
   if(tab==="a_theme")return[...head("Дизайн сайта"),box(btn("❄️ Зимний",()=>setTheme("winter"),theme==="winter"?"":"alt"),btn("☀️ Обычный",()=>setTheme("normal"),theme==="normal"?"":"alt"))];
@@ -350,7 +378,7 @@ function draw(){
   const staff=D.owner||D.servers.some(x=>x.mine),fresh=D.orders.filter(o=>o.can&&o.status==="new").length;
   if(tab==="settings"){
     const open=(t,k)=>btn(t,()=>go(k),"alt");
-    v=[el("h2","Мои настройки"),open(`📋 Заявки игроков (${fresh})`,"work"),open("🖥 Настройки сервера","srv"),open("👥 Чат сотрудников","chat"),...(D.owner?[open("👑 Управление проектом","admin")]:[])];
+    v=[el("h2","Мои настройки"),open(`📋 Заявки игроков (${fresh})`,"work"),open("🖥 Настройки сервера","srv"),...(D.owner?[open("👑 Управление проектом","admin")]:[])];
   }
   if(tab==="srv"){
     const list=D.servers.filter(x=>D.owner||x.mine),cur=list.find(x=>x.id===sid)||list.find(x=>x.mine)||list.find(x=>x.id===16)||list[0];
@@ -358,7 +386,7 @@ function draw(){
     if(cur){c.value=cur.id;c.onchange=()=>go("srv",+c.value);v=[el("h2","Настройки сервера"),c,...panel(cur,"srv")]}
   }
   if(["sale","sched","price"].includes(tab)){const cur=D.servers[sid-1];v=[btn("← Настройки сервера "+sid,()=>go("srv",sid),"alt"),...(cur.mine||D.owner&&cur.active?panel(cur,tab):[])]}
-  if(staff&&["work","srv","chat","admin"].includes(tab))v=[btn("← Мои настройки",()=>go("settings"),"alt"),...v];
+  if(staff&&["work","srv","admin"].includes(tab))v=[btn("← Мои настройки",()=>go("settings"),"alt"),...v];
   if(tab==="graph"){
     const g=D.servers[sid-1],days=["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"];
     v=[el("h2","График · сервер "+sid),...(g.active?days.map((n,i)=>box(el("div",n,"t"),el("div",g.days.includes(i+1)?g.shifts.map(x=>x.join("–").replace("24:00","00:00")).join(", ")+" МСК":"Выходной"))):[box(el("div","Нет сотрудника"))]),
@@ -376,8 +404,8 @@ function draw(){
   }else $("m").replaceChildren(...due,...additions(v));
   const m=$("m");m.style.animation="none";if(draw.last!==tab+sid){m.offsetWidth;m.style.animation="";draw.last=tab+sid}
   const tabs=[["home","🏠","Главная"],["servers","📝","Запись"],["profile","👤","Профиль"],["coop","🤝","Сотрудничество"],["help","💬","Поддержка"]];
-  if(staff)tabs.push(["settings","⚙️","Мои настройки"+(fresh?` (${fresh})`:"")]);
-  $("nav").replaceChildren(...tabs.map(t=>btn(t[1]+" "+t[2],()=>{go(t[0]);if(t[0]!=="home")$("m").scrollIntoView({behavior:"smooth"})},tab===t[0]||t[0]==="help"&&tab==="dlg"||t[0]==="settings"&&["work","srv","chat","admin","sale","sched","price"].includes(tab)||tab.startsWith("a_")?"on":"")));
+  if(staff)tabs.push(["chat","👥","Чат сотрудников"],["settings","⚙️","Мои настройки"+(fresh?` (${fresh})`:"")]);
+  $("nav").replaceChildren(...tabs.map(t=>btn(t[1]+" "+t[2],()=>{go(t[0]);if(t[0]!=="home")$("m").scrollIntoView({behavior:"smooth"})},tab===t[0]||t[0]==="help"&&tab==="dlg"||t[0]==="settings"&&["work","srv","admin","sale","sched","price"].includes(tab)||tab.startsWith("a_")?"on":"")));
   badge();
 }
 // очередь на вход: при сбое проверки пускаем, чтобы сайт не закрылся для всех
