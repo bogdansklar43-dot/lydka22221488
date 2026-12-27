@@ -281,6 +281,10 @@ function additions(v){
     const n=field("Name_Surname");
     v.push(el("h2","Жалобы"),...(M.complaints.length?M.complaints.map(c=>box(el("div","Сервер "+c.server_id,"t"),el("div",c.body),el("small",when(c.created_at)),btn("Закрыть жалобу",()=>more("close",{id:c.id}),"alt"))):[el("small","Жалоб нет")]),
       el("h2","Активность сотрудников"),...M.staff.map(x=>box(el("div",`Сервер ${x.server}: ${x.nick||"без ника"}`,"t"),el("div",`Был: ${when(x.seen)} · жалоб: ${x.complaints}`),btn("Снять / очистить неактивного",()=>ex("remove",{server:x.server}),"alt"))),
+      el("h2","Очередь"),btn("👀 Посмотреть, как выглядит очередь",()=>{
+        tab="preview";$("m").replaceChildren();waiting(8);
+        $("m").prepend(btn("← Выйти из предпросмотра",()=>go("admin"),"alt"));scrollTo(0,0);$("m").scrollIntoView();
+      },"alt"),
       el("h2","Дизайн сайта"),box(btn("❄️ Зимний",()=>setTheme("winter"),theme==="winter"?"":"alt"),btn("☀️ Обычный",()=>setTheme("normal"),theme==="normal"?"":"alt")),
       el("h2","Действия по нику"),box(n,btn("Выдать ЧС",()=>more("bannick",{nick:n.value})),btn("Сбросить таймер смены ника",()=>more("resetnick",{nick:n.value}),"alt")));
   }
@@ -298,7 +302,7 @@ function payProof(o,d){
   return d;
 }
 function draw(){
-  if(!D)return;
+  if(!D||tab==="preview")return;
   let v=[];
   const grid=()=>{const g=el("div",null,"g");D.servers.forEach(s=>g.append(btn(`${s.id}${s.discount?" 🔥":s.active?" ✅":""}`,()=>go("servers",s.id),s.active?"":"alt")));return g};
   if(tab==="home"){
@@ -356,6 +360,47 @@ function draw(){
   badge();
 }
 // очередь на вход: при сбое проверки пускаем, чтобы сайт не закрылся для всех
+function askNick(){
+  if(!D||D.user.nick||$("ask"))return;
+  const w=el("div");w.id="ask";w.style.cssText="position:fixed;inset:0;z-index:20;background:#000d;padding:60px 18px";
+  const i=el("input"),info=el("small","Латиницей: Имя_Фамилия, как в игре");i.placeholder="Ivan_Ivanov";i.maxLength=30;
+  const b=btn("Сохранить",async()=>{
+    const nick=i.value.trim();if(!/^[A-Za-z]+_[A-Za-z]+$/.test(nick)){info.textContent="Нужен формат Ivan_Ivanov";return}
+    b.disabled=true;if(await call("nick",{nick}))w.remove();else{info.textContent=$("msg").textContent;b.disabled=false}
+  });
+  w.append(box(el("div","Ваш ник в игре","t"),i,info,b));document.body.append(w);
+}
+let snakeTimer;
+function snake(){
+  const N=15,c=el("canvas"),x=c.getContext("2d"),score=el("div",null,"t");c.width=c.height=300;c.style.cssText="width:100%;touch-action:none;border-radius:14px;background:#000a";
+  let body,dir,next,food,points,best=+localStorage.getItem("snake")||0;
+  const rnd=()=>{let f;do f=[Math.random()*N|0,Math.random()*N|0];while(body.some(p=>p[0]===f[0]&&p[1]===f[1]));return f};
+  const reset=()=>{body=[[7,7],[6,7],[5,7]];dir=next=[1,0];points=0;food=rnd()};
+  const turn=(a,b)=>{if(a!==-dir[0]||b!==-dir[1])next=[a,b]};
+  const step=()=>{
+    if(!c.isConnected){clearInterval(snakeTimer);return}
+    if(document.hidden)return;
+    dir=next;const h=[body[0][0]+dir[0],body[0][1]+dir[1]];
+    if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=N||body.some(p=>p[0]===h[0]&&p[1]===h[1]))reset();
+    else{body.unshift(h);if(h[0]===food[0]&&h[1]===food[1]){points++;food=rnd();if(points>best){best=points;localStorage.setItem("snake",best)}}else body.pop()}
+    x.clearRect(0,0,300,300);x.fillStyle="#ff5a3c";x.fillRect(food[0]*20+2,food[1]*20+2,16,16);
+    body.forEach((p,i)=>{x.fillStyle=i?"#ffb20f":"#fff";x.fillRect(p[0]*20+1,p[1]*20+1,18,18)});
+    score.textContent=`Очки: ${points} · Рекорд: ${best}`;
+  };
+  let sx,sy;c.onpointerdown=e=>{sx=e.clientX;sy=e.clientY};
+  c.onpointerup=e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;Math.abs(dx)>Math.abs(dy)?turn(Math.sign(dx),0):turn(0,Math.sign(dy))};
+  const pad=el("div",null,"g");[["",0,0],["▲",0,-1],["",0,0],["◀",-1,0],["▼",0,1],["▶",1,0]].forEach(([t,a,b])=>pad.append(t?btn(t,()=>turn(a,b),"alt"):el("span")));
+  reset();clearInterval(snakeTimer);snakeTimer=setInterval(step,160);
+  return box(el("div","🐍 Змейка, пока ждёте","t"),score,c,pad);
+}
+function waiting(pos){
+  if(!$("ahead")){
+    const n=el("h1");n.id="ahead";
+    const start=btn("🎮 Сыграть в змейку",()=>{start.replaceWith(snake());tg?.disableVerticalSwipes?.()});
+    $("m").replaceChildren(box(el("div","⏳ Вы в очереди","t"),el("p","Людей перед вами:"),n,el("small","Вход откроется сам, не закрывайте приложение.")),start);
+  }
+  $("ahead").textContent=pos-1;
+}
 let inside=false,theme="normal";
 function applyTheme(t){
   if(!t)return;theme=t;document.body.classList.toggle("winter",t==="winter");
@@ -373,9 +418,8 @@ async function gate(){
     if(r.ok){const j=await r.json();pos=j.pos;applyTheme(j.theme)}
   }catch(e){}
   if(pos){
-    inside=false;D=undefined;$("nav").replaceChildren();$("msg").textContent="";
-    $("m").replaceChildren(box(el("div","⏳ Вы в очереди","t"),el("h1",String(pos)),el("p","Сейчас на сайте много игроков. Не закрывайте приложение, вход откроется сам.")));
-  }else if(!inside){inside=true;$("msg").textContent="Загрузка…";call().then(()=>ex()).then(()=>more())}
+    inside=false;D=undefined;$("nav").replaceChildren();$("msg").textContent="";waiting(pos);
+  }else if(!inside){inside=true;$("msg").textContent="Загрузка…";call().then(()=>{askNick();return ex()}).then(()=>more())}
   setTimeout(gate,pos?30000:300000);
 }
 gate();
