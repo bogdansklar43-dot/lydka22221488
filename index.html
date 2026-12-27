@@ -2,7 +2,7 @@
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ФСИН Выпуск</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed&family=Sofia+Sans+Extra+Condensed:ital,wght@1,900&family=Caveat:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed&family=Sofia+Sans+Extra+Condensed:ital,wght@1,900&family=Caveat:wght@700&family=Rubik+Wet+Paint&display=swap">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--a:#ffb20f;--bg:#121316;--c:#1d1f24;--l:#ffffff1a;--m:#9a9da5}
@@ -76,8 +76,59 @@ body.winter main::after{content:"🎄 🎁 ⛄ 🎁 🎄";display:block;text-ali
 body.winter::after{content:"";position:fixed;inset:-400px 0 0;pointer-events:none;z-index:9;opacity:.7;background:radial-gradient(3px 3px at 30px 40px,#fff,#0000) 0 0/200px 200px,radial-gradient(2px 2px at 120px 130px,#fff,#0000) 0 0/200px 200px,radial-gradient(4px 4px at 90px 60px,#ffffffaa,#0000) 0 0/400px 400px,radial-gradient(1.5px 1.5px at 60px 150px,#fff,#0000) 0 0/200px 200px,radial-gradient(3px 3px at 310px 250px,#fff,#0000) 0 0/400px 400px;animation:snow 14s linear infinite}
 @keyframes snow{to{transform:translate(0,400px)}}
 @media(prefers-reduced-motion:reduce){body.winter::after,body.winter::before{animation:none}}
+body{--g:#ffb20f;padding-top:0}
+main{position:relative;padding-top:8px}
+.tag{font-family:"Rubik Wet Paint",Caveat,cursive;font-weight:400;font-size:1.25rem;color:var(--g);border-bottom:0;border-radius:0;position:relative;padding-bottom:12px;transform:rotate(-3deg)}
+.tag::after{content:"";position:absolute;left:-6%;right:8%;bottom:4px;height:5px;background:currentColor;border-radius:50%;box-shadow:26px 7px 0 -1px currentColor;transform:rotate(-1deg)}
+h1{font-size:clamp(4.6rem,23vw,6.4rem);line-height:.78;margin:6px 0 4px}
+h2{text-align:center;font-size:2.4rem;line-height:.95;margin:34px 0 12px}
+h2::before{content:"ФСИН ВЫПУСК";display:block;font:400 .9rem "Rubik Wet Paint",cursive;font-style:normal;color:#b375f0;margin-bottom:6px;transform:rotate(-3deg)}
+#m>button:not(.alt){font-size:1.6rem;padding:18px}
+.box,.post{border-radius:16px;box-shadow:inset 0 1px 0 #ffffff14,0 10px 26px #0008}
+.news-bar{display:flex;gap:10px;align-items:center;margin:0 -14px 14px;padding:11px 14px;background:linear-gradient(90deg,#2a1740,#4a1a14 45%,#4a3408);font-style:italic;font-weight:900;font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:1.15rem;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.news-bar b{background:#e0301e;border-radius:7px;padding:2px 9px}.news-bar span{overflow:hidden;text-overflow:ellipsis}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.stat{border-radius:14px;overflow:hidden;border:1px solid var(--l);background:#211a17e6;font-family:"Sofia Sans Extra Condensed",sans-serif;font-style:italic;font-weight:900;text-transform:uppercase}
+.stat b{display:block;font-size:2.5rem;padding:6px 14px}
+.stat span{display:block;padding:9px 14px;background:#4a2206;color:#ff9033;font-size:1.1rem}
+.stat+.stat span{background:#163518;color:#63d27a}
+.flake{position:fixed;top:-20px;z-index:8;pointer-events:none;color:#fff;display:none;animation:fall linear infinite}
+body.winter .flake{display:block}
+body.winter::after{display:none}
+@keyframes fall{to{transform:translate(30px,108vh) rotate(360deg)}}
+body.winter{--g:#8fdcff}
+body.winter .tag{color:#8fdcff}
+body.winter h2::before{content:"ЗИМНИЙ СЕЗОН";width:max-content;margin:0 auto 10px;padding:4px 12px;background:#8fdcff;color:#06121f;font:900 .75rem system-ui,sans-serif;letter-spacing:3px}
+body.winter h1{-webkit-text-fill-color:#fff}
+body.winter .box::before{display:none}
+body.winter .box,body.winter .post{border-color:#8fdcff40}
+body.winter nav button{border-top-width:1px;border-color:#8fdcff55}
+@media(prefers-reduced-motion:reduce){.flake{animation:none}}
+nav{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+nav button{min-width:0;font-size:1.08rem;padding:15px 10px;gap:4px;overflow-wrap:anywhere}
+h1{font-size:clamp(3.4rem,18vw,6rem)}
+.hdr{position:sticky;top:0;z-index:12;display:flex;align-items:center;gap:10px;margin:0 -14px 12px;padding:10px 14px;background:#100c0ae6;backdrop-filter:blur(12px);border-bottom:1px solid var(--l);font-family:"Sofia Sans Extra Condensed",sans-serif;font-style:italic;font-weight:900;text-transform:uppercase}
+.hdr svg{width:42px;height:42px;flex:none}.brand{line-height:.95;font-size:1.15rem;flex:1}.brand i{display:block;color:var(--a);font-style:italic}
+.hdr button{width:auto;margin:0;padding:9px 16px;font-size:1.1rem;border-radius:13px}
+#burger{position:relative;background:#ffffff12;color:#fff;box-shadow:none;border:1px solid var(--l);padding:9px 13px}
+#burger.dot::after{content:"";position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:#ff3b30}
+#nav{position:fixed;inset:64px 0 0;z-index:11;display:none;flex-direction:column;gap:10px;margin:0;padding:16px 16px 40px;overflow:auto;background:#0d0a09f7}
+body.menu{overflow:hidden}body.menu #nav{display:flex}
+#nav button{flex:none;font-size:1.5rem;padding:18px 20px;border-radius:18px}
+#nav button::after{content:"→";color:var(--m)}
+body.noq #burger,body.noq #go{display:none}
+.hero{text-align:left;padding:14px 0 4px}
+.hero .tag{margin:0 0 4px}
+.hero h1{text-align:left;font-size:clamp(3.8rem,21vw,6.6rem);margin:0}
+.hero p{color:#d9d2ca;margin:14px 0 0;max-width:24rem}
+.ribbon{margin:18px -24px 8px;padding:7px 0;background:var(--a);color:#1b1100;transform:rotate(-2deg);overflow:hidden;white-space:nowrap;font:900 italic 1.1rem "Sofia Sans Extra Condensed",sans-serif;box-shadow:0 8px 20px #0008}
+.ribbon span{display:inline-block;animation:run 18s linear infinite}
+@keyframes run{to{transform:translateX(-50%)}}
+body.inner .hero{display:none}
+body{overflow-x:hidden}
+@media(prefers-reduced-motion:reduce){.ribbon span{animation:none}}
 </style></head><body>
-<main><div class="tag">🔓 Свобода ближе, чем кажется</div><h1>ФСИН<br>ВЫПУСК</h1><nav id="nav"></nav><div id="msg">Загрузка…</div><div id="m"></div></main>
+<header class="hdr"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#1b120c" stroke="#ffb20f" stroke-width="2.5"/><path d="M15 34V22a9 9 0 0 1 18 0v12z" fill="#e8860c"/><path d="M18 34a6 6 0 0 1 12 0z" fill="#fff6e6"/><path d="M7 14l8 4v18l-8-2zM41 14l-8 4v18l8-2z" fill="none" stroke="#ffb20f" stroke-width="2.5"/></svg><div class="brand">Ближе<i>к свободе</i></div><button id="go" type="button">Записаться</button><button id="burger" type="button" aria-label="Меню">☰</button></header><nav id="nav"></nav><main><section class="hero"><div class="tag">🔓 Свобода ближе, чем кажется</div><h1>ВЫЙДИ<br>НА ВОЛЮ</h1><p>Выбери свой сервер, займи удобное время и выходи без очередей у КПП.</p><div class="ribbon" aria-hidden="true"><span>СВОБОДА БЛИЖЕ ★ ЗАПИСЬ ОНЛАЙН ★ ФСИН ВЫПУСК ★ СВОБОДА БЛИЖЕ ★ ЗАПИСЬ ОНЛАЙН ★ ФСИН ВЫПУСК ★ СВОБОДА БЛИЖЕ ★ ЗАПИСЬ ОНЛАЙН ★ ФСИН ВЫПУСК ★ СВОБОДА БЛИЖЕ ★ ЗАПИСЬ ОНЛАЙН ★ ФСИН ВЫПУСК ★ </span></div></section><div id="msg">Загрузка…</div><div id="m"></div></main>
 <script>
 const API="https://uhfleqemtdlpmqlikbgb.supabase.co/functions/v1/api",tg=window.Telegram?.WebApp;
 tg?.ready();tg?.expand();
@@ -97,7 +148,7 @@ async function call(action,a){
     D=j;$("msg").textContent=action?"Готово":"";draw();return true;
   }catch(e){$("msg").textContent=e.message;return false}
 }
-const go=(t,s)=>{tab=t;sid=s??null;draw();if(["work","admin","profile","a_staff","a_jal"].includes(t))more();if(["admin","a_staff","chat"].includes(t))ex();scrollTo(0,0)};
+const go=(t,s)=>{document.body.classList.remove("menu");$("burger").textContent="☰";scrollTo(0,0);tab=t;sid=s??null;draw();if(["work","admin","profile","a_staff","a_jal"].includes(t))more();if(["admin","a_staff","chat"].includes(t))ex();scrollTo(0,0)};
 let coopSid=1;
 function post(n){
   const [body,img]=n.body.split("\n[img]");n={...n,body};
@@ -225,6 +276,7 @@ const title=m=>m.own?(m.target==="dev"?"Разработчик":"Ответст�
 function badge(){
   const n=Object.entries(dialogs()).reduce((a,[k,l])=>a+unread(k,l),0);
   document.querySelectorAll("#nav button").forEach(b=>{if(b.textContent.includes("Поддержка"))b.textContent="💬 Поддержка"+(n?" 🔴 "+n:"")});
+  $("burger").classList.toggle("dot",n>0);
 }
 function extra(){
   if(tab==="chat"){const i=field("Сообщение команде");return[el("h2","Чат сотрудников"),...X.chat.map(m=>msg(m.who,m)),i,btn("Отправить",()=>ex("chat",{text:i.value}))]}
@@ -265,11 +317,20 @@ async function more(action,a){
     if(changed&&!["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName)&&tab!=="servers")draw();return true;
   }catch(e){if(action)$("msg").textContent=e.message;return false}
 }
+function homeTop(v){
+  const upd=D.news.find(n=>n.kind==="owner");
+  if(upd){const bar=el("div",null,"news-bar");bar.append(el("b","🔥 Новое"),el("span",upd.body.split("\n")[0]));v.unshift(bar)}
+  const stats=el("div",null,"stats"),tile=(n,t)=>{const d=el("div",null,"stat");d.append(el("b",String(n)),el("span",t));return d};
+  stats.append(tile(D.servers.filter(x=>x.active).length+" / 21","Серверов открыто"),tile(D.servers.filter(x=>x.active&&x.discount).length,"Скидок сейчас"));
+  v.splice(upd?2:1,0,stats);
+}
+for(let i=0;i<28;i++){const f=el("span",i%3?"❄":"❅","flake");f.style.cssText=`left:${Math.random()*100}%;font-size:${8+Math.random()*13}px;opacity:${.35+Math.random()*.6};animation-duration:${8+Math.random()*10}s;animation-delay:-${Math.random()*18}s`;document.body.append(f)}
 function additions(v){
   if(tab==="home"){
     const hot=D.servers.filter(x=>x.active&&x.discount);
     v.splice(1,0,btn("📢 Наш Telegram-канал",()=>tg.openTelegramLink("https://t.me/Closer_to_freedom"),"alt"),
       ...(hot.length?[el("h2","🔥 Горячие скидки"),...hot.map(x=>{const b=box(el("div",`Сервер ${x.id}: −${x.discount}%`,"t"),el("div",num(cost(x,55))+" за 55 минут"));b.onclick=()=>go("servers",x.id);return b})]:[]));
+    homeTop(v);
   }
   if(tab==="servers"){const x=D.servers[(sid||D.servers.find(q=>q.active)?.id||16)-1];if(x.active&&!x.mine){const t=field("Что случилось?");v.push(box(el("small","Жалоба на сервер "+x.id),t,btn("⚠️ Пожаловаться",()=>more("complain",{server:x.id,text:t.value}),"alt")))}}
   if(tab==="sched"){
@@ -346,6 +407,7 @@ function adminPage(){
 }
 function draw(){
   if(!D)return;
+  document.body.classList.toggle("inner",tab!=="home");document.body.classList.toggle("noq",tab==="a_queue");
   let v=[];
   const grid=()=>{const g=el("div",null,"g");D.servers.forEach(s=>g.append(btn(`${s.id}${s.discount?" 🔥":s.active?" ✅":""}`,()=>go("servers",s.id),s.active?"":"alt")));return g};
   if(tab==="home"){
@@ -405,7 +467,7 @@ function draw(){
   const m=$("m");m.style.animation="none";if(draw.last!==tab+sid){m.offsetWidth;m.style.animation="";draw.last=tab+sid}
   const tabs=[["home","🏠","Главная"],["servers","📝","Запись"],["profile","👤","Профиль"],["coop","🤝","Сотрудничество"],["help","💬","Поддержка"]];
   if(staff)tabs.push(["chat","👥","Чат сотрудников"],["settings","⚙️","Мои настройки"+(fresh?` (${fresh})`:"")]);
-  $("nav").replaceChildren(...tabs.map(t=>btn(t[1]+" "+t[2],()=>{go(t[0]);if(t[0]!=="home")$("m").scrollIntoView({behavior:"smooth"})},tab===t[0]||t[0]==="help"&&tab==="dlg"||t[0]==="settings"&&["work","srv","admin","sale","sched","price"].includes(tab)||tab.startsWith("a_")?"on":"")));
+  $("nav").replaceChildren(...tabs.map(t=>btn(t[1]+" "+t[2],()=>{go(t[0])},tab===t[0]||t[0]==="help"&&tab==="dlg"||t[0]==="settings"&&["work","srv","admin","sale","sched","price"].includes(tab)||tab.startsWith("a_")?"on":"")));
   badge();
 }
 // очередь на вход: при сбое проверки пускаем, чтобы сайт не закрылся для всех
@@ -443,6 +505,7 @@ function snake(){
   return box(el("div","🐍 Змейка, пока ждёте","t"),score,c,pad);
 }
 function waiting(pos){
+  document.body.classList.add("noq","inner");document.body.classList.remove("menu");
   if(!$("ahead")){
     const n=el("h1");n.id="ahead";
     const start=btn("🎮 Сыграть в змейку",()=>{start.replaceWith(snake());tg?.disableVerticalSwipes?.()});
@@ -450,6 +513,8 @@ function waiting(pos){
   }
   $("ahead").textContent=pos-1;
 }
+$("burger").onclick=()=>{const o=document.body.classList.toggle("menu");$("burger").textContent=o?"✕":"☰"};
+$("go").onclick=()=>{if(D)go("servers",D.servers.find(x=>x.active)?.id||16)};
 let inside=false,theme="normal";
 function applyTheme(t){
   if(!t)return;theme=t;document.body.classList.toggle("winter",t==="winter");
