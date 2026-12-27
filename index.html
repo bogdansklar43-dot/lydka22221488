@@ -59,6 +59,15 @@ body{padding-bottom:30px}
 .pic span{background:#1b1100;color:#ffc12e;border-radius:8px;padding:2px 14px;font-size:1.2rem}
 .off .pic{filter:grayscale(1) brightness(.7)}
 .txt{padding:12px 14px}
+body.winter{--a:#7fd4ff;--c:#16273a;background:radial-gradient(ellipse at 50% 60px,#bfe6ff55,transparent 320px),linear-gradient(#3f6f99,#1d3550 240px,#0b1522 520px,#081018);background-color:#081018}
+body.winter button:not(.alt){background:linear-gradient(#bfeaff,#62c2f5);box-shadow:0 4px 0 #2b7fb0,0 8px 18px #7fd4ff40;color:#06243a}
+body.winter nav button,body.winter button.alt{background:#10243acc;color:#eef7ff;box-shadow:none}
+body.winter nav button.on{background:#1d4a6e;color:var(--a);border-color:var(--a)}
+body.winter .box,body.winter .post{background:#122338e6;border-color:#bfe6ff33}
+body.winter .pic{background:linear-gradient(135deg,#d8f3ff,#3a8fd0)}
+body.winter::after{content:"";position:fixed;inset:-200px 0 0;pointer-events:none;z-index:9;opacity:.55;background:radial-gradient(3px 3px at 30px 40px,#fff,#0000),radial-gradient(2px 2px at 120px 130px,#fff,#0000),radial-gradient(2px 2px at 80px 180px,#fff,#0000),radial-gradient(3px 3px at 170px 70px,#fff,#0000);background-size:200px 200px;animation:snow 9s linear infinite}
+@keyframes snow{to{transform:translateY(200px)}}
+@media(prefers-reduced-motion:reduce){body.winter::after{animation:none}}
 </style></head><body>
 <main><div class="tag">🔓 Свобода ближе, чем кажется</div><h1>ФСИН<br>ВЫПУСК</h1><nav id="nav"></nav><div id="msg">Загрузка…</div><div id="m"></div></main>
 <script>
@@ -75,12 +84,12 @@ const num=n=>n.toLocaleString("ru-RU")+" игр. ₽";
 async function call(action,a){
   $("msg").textContent=action?"Отправляю…":"";
   try{
-    const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({init:tg?.initData,action,a})});
+    const r=await fetch(API,{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({init:tg?.initData,action,a})});
     const j=await r.json();if(!r.ok)throw new Error(j.error);
     D=j;$("msg").textContent=action?"Готово":"";draw();return true;
   }catch(e){$("msg").textContent=e.message;return false}
 }
-const go=(t,s)=>{tab=t;sid=s??null;draw();scrollTo(0,0)};
+const go=(t,s)=>{tab=t;sid=s??null;draw();if(["work","admin","profile"].includes(t))more();scrollTo(0,0)};
 let coopSid=1;
 function post(n){
   const num=(n.body.match(/Сервер (\d+)/)||[])[1],staff=n.kind==="staff",hired=staff&&n.body.includes("активен");
@@ -130,7 +139,7 @@ function server(s){
   return out.concat(box(el("small","День (время московское)"),day,el("small","Время"),times,el("small","Сколько минут снять (1–55)"),min,price,gid,el("small","Скриншот статистики и /c 60"),file,send));
 }
 async function sale(server,value,hours){
-  const r=await fetch(API.replace(/api$/,"sale"),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({init:tg?.initData,server,value,hours})});
+  const r=await fetch(API.replace(/api$/,"sale"),{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({init:tg?.initData,server,value,hours})});
   const j=await r.json();if(!r.ok)throw new Error(j.error);return j;
 }
 function lock(b,until){
@@ -181,16 +190,16 @@ function order(o){
     d.append(el("div",`${o.users?.nick}, ID ${o.game_id}`));
     if(o.url){const i=el("img");i.src=o.url;d.append(i)}
     const set=st=>()=>call("order",{id:o.id,status:st});
-    if(o.status==="new")d.append(btn("Выпущен",set("released")),btn("Отказать",set("rejected"),"alt"));
+    if(o.status==="new")d.append(btn("Выпущен",()=>{if(!D.servers[o.server_id-1].pay){$("msg").textContent="Сначала укажите счёт: Настройки сервера → Цена и счёт";scrollTo(0,0);return}set("released")()}),btn("Отказать",set("rejected"),"alt"));
     if(o.status==="released")d.append(btn("Оплачено",set("paid")));
   }
-  return d;
+  return payProof(o,d);
 }
 let X={chat:[],support:[],coop:[],black:[],staff:false,owner:false};
 const shrink=async f=>{const i=await createImageBitmap(f),k=Math.min(1,1280/i.width),c=el("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.7).split(",")[1]};
 async function ex(action,a){
   try{
-    const r=await fetch(API.replace(/api$/,"extra"),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({init:tg?.initData,action,a})});
+    const r=await fetch(API.replace(/api$/,"extra"),{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({init:tg?.initData,action,a})});
     const j=await r.json();if(!r.ok)throw new Error(j.error);
     X=j;if(action){$("msg").textContent="Готово";await call()}draw();return true;
   }catch(e){$("msg").textContent=e.message;return false}
@@ -246,6 +255,48 @@ function extra(){
   }
   return null;
 }
+let M={pays:{},sent:[],complaints:[],staff:[]};
+async function more(action,a){
+  try{const r=await fetch(API.replace(/api$/,"more"),{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({init:tg?.initData,action,a})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error);const changed=JSON.stringify(j)!==JSON.stringify(M);M=j;
+    if(action){$("msg").textContent="Готово";await call()}
+    if(changed&&!["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName)&&tab!=="servers")draw();return true;
+  }catch(e){if(action)$("msg").textContent=e.message;return false}
+}
+function additions(v){
+  if(tab==="home"){
+    const hot=D.servers.filter(x=>x.active&&x.discount);
+    v.splice(1,0,btn("📢 Наш Telegram-канал",()=>tg.openTelegramLink("https://t.me/Closer_to_freedom"),"alt"),
+      ...(hot.length?[el("h2","🔥 Горячие скидки"),...hot.map(x=>{const b=box(el("div",`Сервер ${x.id}: −${x.discount}%`,"t"),el("div",num(cost(x,55))+" за 55 минут"));b.onclick=()=>go("servers",x.id);return b})]:[]));
+  }
+  if(tab==="servers"){const x=D.servers[(sid||D.servers.find(q=>q.active)?.id||16)-1];if(x.active&&!x.mine){const t=field("Что случилось?");v.push(box(el("small","Жалоба на сервер "+x.id),t,btn("⚠️ Пожаловаться",()=>more("complain",{server:x.id,text:t.value}),"alt")))}}
+  if(tab==="sched"){
+    const g=D.servers[sid-1];if(g.mine||D.owner&&g.active){
+      const checks=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map((n,i)=>{const l=el("label"),c=el("input");c.type="checkbox";c.checked=g.days.includes(i+1);c.style.width="auto";l.append(c," "+n);return l});
+      const row=el("div",null,"g");row.append(...checks);
+      v.push(box(el("div","Рабочие дни","t"),row,btn("Сохранить дни",()=>more("days",{server:g.id,days:checks.flatMap((l,i)=>l.firstChild.checked?[i+1]:[])}))));
+    }
+  }
+  if(tab==="admin"&&D.owner){
+    const n=field("Name_Surname");
+    v.push(el("h2","Жалобы"),...(M.complaints.length?M.complaints.map(c=>box(el("div","Сервер "+c.server_id,"t"),el("div",c.body),el("small",when(c.created_at)),btn("Закрыть жалобу",()=>more("close",{id:c.id}),"alt"))):[el("small","Жалоб нет")]),
+      el("h2","Активность сотрудников"),...M.staff.map(x=>box(el("div",`Сервер ${x.server}: ${x.nick||"без ника"}`,"t"),el("div",`Был: ${when(x.seen)} · жалоб: ${x.complaints}`),btn("Снять / очистить неактивного",()=>ex("remove",{server:x.server}),"alt"))),
+      el("h2","Дизайн сайта"),box(btn("❄️ Зимний",()=>setTheme("winter"),theme==="winter"?"":"alt"),btn("☀️ Обычный",()=>setTheme("normal"),theme==="normal"?"":"alt")),
+      el("h2","Действия по нику"),box(n,btn("Выдать ЧС",()=>more("bannick",{nick:n.value})),btn("Сбросить таймер смены ника",()=>more("resetnick",{nick:n.value}),"alt")));
+  }
+  return v;
+}
+function payProof(o,d){
+  if(o.status!=="released")return d;
+  if(M.pays[o.id]){const i=el("img");i.src=M.pays[o.id];d.append(el("div","Чек перевода:","t"),i)}
+  if(o.telegram_id!==D.me)return d;
+  const f=el("input");f.type="file";f.accept="image/*";
+  d.append(el("small",M.sent.includes(o.id)?"Чек отправлен, ждите проверки. Можно заменить:":"Скриншот перевода с /c 60:"),f,btn("Отправить чек",async()=>{
+    if(!f.files[0]){$("msg").textContent="Выберите скриншот";return}
+    try{await more("payshot",{id:o.id,shot:await shrink(f.files[0])})}catch(e){$("msg").textContent="Не удалось прочитать картинку"}
+  }));
+  return d;
+}
 function draw(){
   if(!D)return;
   let v=[];
@@ -291,22 +342,63 @@ function draw(){
     v=[el("h2","График · сервер "+sid),...(g.active?days.map((n,i)=>box(el("div",n,"t"),el("div",g.days.includes(i+1)?g.shifts.map(x=>x.join("–").replace("24:00","00:00")).join(", ")+" МСК":"Выходной"))):[box(el("div","Нет сотрудника"))]),
       ...(g.active&&!g.mine?[btn("📝 Записаться",()=>go("servers",sid))]:[]),btn("← К новостям",()=>go("home"),"alt")];
   }
-  $("m").replaceChildren(...v);
+  const due=D.orders.filter(o=>o.telegram_id===D.me&&o.status==="released").map(o=>{
+    const pay=D.servers[o.server_id-1].pay,end=Date.parse(o.released_at)+864e5;
+    const d=box(el("div","💳 Вы выпущены — оплатите","t"),el("div",`Сумма: ${num(o.final_price)}`),el("div",`Куда: ${pay?"счёт "+pay:"уточните счёт в Поддержке"}`),
+      el("div",`До: ${new Date(end).toLocaleString("ru-RU",{timeZone:"Europe/Moscow",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"})} МСК`),
+      el("small",`Сервер ${o.server_id}. Без оплаты в срок — чёрный список.`));
+    d.style.border="2px solid var(--a)";return tab==="home"?payProof(o,d):d});
+  $("m").replaceChildren(...due,...additions(v));
   const m=$("m");m.style.animation="none";if(draw.last!==tab+sid){m.offsetWidth;m.style.animation="";draw.last=tab+sid}
   const tabs=[["home","🏠","Главная"],["servers","📝","Запись"],["profile","👤","Профиль"],["coop","🤝","Сотрудничество"],["help","💬","Поддержка"]];
   if(staff)tabs.push(["settings","⚙️","Мои настройки"+(fresh?` (${fresh})`:"")]);
   $("nav").replaceChildren(...tabs.map(t=>btn(t[1]+" "+t[2],()=>{go(t[0]);if(t[0]!=="home")$("m").scrollIntoView({behavior:"smooth"})},tab===t[0]||t[0]==="help"&&tab==="dlg"||t[0]==="settings"&&["work","srv","chat","admin","sale","sched","price"].includes(tab)?"on":"")));
   badge();
 }
-call().then(()=>ex());
+// очередь на вход: при сбое проверки пускаем, чтобы сайт не закрылся для всех
+let inside=false,theme="normal";
+function applyTheme(t){
+  if(!t)return;theme=t;document.body.classList.toggle("winter",t==="winter");
+  document.querySelector(".tag").textContent=t==="winter"?"❄️ Свобода под Новый год":"🔓 Свобода ближе, чем кажется";
+}
+async function setTheme(t){
+  try{const r=await fetch(API.replace(/api$/,"gate"),{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({init:tg?.initData,theme:t})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error);applyTheme(j.theme);$("msg").textContent="Тема изменена для всех";draw();
+  }catch(e){$("msg").textContent=e.message}
+}
+async function gate(){
+  let pos=0;
+  if(!document.hidden||!inside)try{
+    const r=await fetch(API.replace(/api$/,"gate"),{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({init:tg?.initData})});
+    if(r.ok){const j=await r.json();pos=j.pos;applyTheme(j.theme)}
+  }catch(e){}
+  if(pos){
+    inside=false;D=undefined;$("nav").replaceChildren();$("msg").textContent="";
+    $("m").replaceChildren(box(el("div","⏳ Вы в очереди","t"),el("h1",String(pos)),el("p","Сейчас на сайте много игроков. Не закрывайте приложение, вход откроется сам.")));
+  }else if(!inside){inside=true;$("msg").textContent="Загрузка…";call().then(()=>ex()).then(()=>more())}
+  setTimeout(gate,pos?30000:300000);
+}
+gate();
+let lastPoll=0,lastOrders=Date.now(),lastTouch=Date.now();
+const idle=()=>Date.now()-lastTouch>3e5;
+["pointerdown","keydown"].forEach(e=>addEventListener(e,()=>lastTouch=Date.now()));
 setInterval(async()=>{
-  if(document.hidden||!D)return;
-  try{const r=await fetch(API.replace(/api$/,"extra"),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({init:tg?.initData})});
+  if(document.hidden||!D||tab!=="dlg"||idle()||Date.now()-lastPoll<11000)return;
+  lastPoll=Date.now();
+  try{const r=await fetch(API.replace(/api$/,"extra"),{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({init:tg?.initData})});
     if(!r.ok)return;const j=await r.json(),changed=JSON.stringify(j.support)!==JSON.stringify(X.support);X=j;
     if(!changed)return;
     const typing=["INPUT","SELECT"].includes(document.activeElement.tagName);
     if(tab==="dlg"){draw();if(typing)$("m").querySelector("input")?.focus()}else if(tab==="help"&&!typing)draw();else badge();
   }catch(e){}
 },12000);
-setInterval(()=>{if(!document.hidden&&tab==="work"&&document.activeElement.tagName!=="INPUT")call()},20000);
+setInterval(async()=>{
+  if(document.hidden||!D||idle()||!(tab==="work"||D.orders.some(o=>o.telegram_id===D.me&&["new","released"].includes(o.status))))return;
+  if(tab!=="work"&&Date.now()-lastOrders<175000)return;lastOrders=Date.now();
+  try{const r=await fetch(API,{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({init:tg?.initData})});
+    if(tab==="work")more();if(!r.ok)return;const j=await r.json(),key=x=>x.orders.map(o=>o.id+o.status).join();
+    if(key(j)===key(D))return;D=j;
+    if(!["INPUT","SELECT"].includes(document.activeElement.tagName)&&tab!=="servers")draw();
+  }catch(e){}
+},60000);
 </script></body></html>
