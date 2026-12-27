@@ -89,15 +89,16 @@ async function call(action,a){
     D=j;$("msg").textContent=action?"Готово":"";draw();return true;
   }catch(e){$("msg").textContent=e.message;return false}
 }
-const go=(t,s)=>{tab=t;sid=s??null;draw();if(["work","admin","profile"].includes(t))more();scrollTo(0,0)};
+const go=(t,s)=>{tab=t;sid=s??null;draw();if(["work","admin","profile","a_staff","a_jal"].includes(t))more();if(["admin","a_staff"].includes(t))ex();scrollTo(0,0)};
 let coopSid=1;
 function post(n){
+  const [body,img]=n.body.split("\n[img]");n={...n,body};
   const num=(n.body.match(/Сервер (\d+)/)||[])[1],staff=n.kind==="staff",hired=staff&&n.body.includes("активен");
   const title=staff?(hired?"Новый сотрудник!":"Сотрудник ушёл"):n.kind==="discount"?"🔥 Скидка":n.kind==="schedule"?"🗓 Новый график":"📢 Объявление";
   const d=el("div",null,"post "+n.kind+(staff&&!hired?" off":""));
   if(num){const p=el("div",null,"pic");p.append(el("small","СЕРВЕР"),el("b",num),el("span",staff?(hired?"ОТКРЫТ":"ЗАКРЫТ"):"ФСИН"));d.append(p)}
   const t=el("div",null,"txt");t.append(el("div",title,"t"),el("div",hired?"На сервере "+num+" появился сотрудник. Запись открыта!":n.body),el("small","🕒 "+when(n.created_at)));
-  d.append(t);if(num){d.onclick=()=>go(n.kind==="schedule"?"graph":"servers",+num)}return d;
+  d.append(t);if(img){const i=el("img");i.src=img;i.style.cssText="display:block;width:100%;margin:0;border-radius:0";d.prepend(i)}if(num&&n.kind!=="owner"){d.onclick=()=>go(n.kind==="schedule"?"graph":"servers",+num)}return d;
 }
 function server(s){
   const choose=el("select");D.servers.forEach(x=>{const o=el("option",`Сервер ${x.id}${x.active?"":" — нет сотрудника"}`);o.value=x.id;choose.append(o)});choose.value=s.id;choose.onchange=()=>go("servers",+choose.value);
@@ -246,13 +247,6 @@ function extra(){
       send.disabled=false});
     return[el("h2","Сотрудничество"),box(s,...["/mn + /c 60","/team_history + /c 60","Трудовая книжка"].flatMap((n,i)=>[el("small",n),f[i]]),send)];
   }
-  if(tab==="admin"){
-    const news=field("Объявление"),id=field("Telegram ID"),why=field("Причина ЧС");
-    return[el("h2","Заявки на сотрудничество"),...(X.coop.length?X.coop.map(r=>{const d=box(el("div",`${r.nick} · сервер ${r.server_id}`,"t"));r.urls.forEach(u=>{const i=el("img");i.src=u;d.append(i)});d.append(btn("Одобрить",()=>ex("decide",{id:r.id,ok:true})),btn("Отклонить",()=>ex("decide",{id:r.id,ok:false}),"alt"));return d}):[el("small","Заявок нет")]),
-      el("h2","Сотрудники"),...D.servers.filter(s=>s.active).map(s=>box(el("div","Сервер "+s.id,"t"),btn("Снять с должности",()=>ex("remove",{server:s.id}),"alt"))),
-      el("h2","Новость"),box(news,btn("Опубликовать",()=>ex("news",{text:news.value}))),
-      el("h2","Чёрный список"),box(id,why,btn("Выдать ЧС",()=>ex("ban",{id:+id.value,text:why.value}))),...X.black.map(b=>box(el("div",`${b.nick||""} ID ${b.telegram_id}`),el("small",b.reason),btn("Снять ЧС",()=>ex("unban",{id:b.telegram_id}),"alt")))];
-  }
   return null;
 }
 let M={pays:{},sent:[],complaints:[],staff:[]};
@@ -277,17 +271,6 @@ function additions(v){
       v.push(box(el("div","Рабочие дни","t"),row,btn("Сохранить дни",()=>more("days",{server:g.id,days:checks.flatMap((l,i)=>l.firstChild.checked?[i+1]:[])}))));
     }
   }
-  if(tab==="admin"&&D.owner){
-    const n=field("Name_Surname");
-    v.push(el("h2","Жалобы"),...(M.complaints.length?M.complaints.map(c=>box(el("div","Сервер "+c.server_id,"t"),el("div",c.body),el("small",when(c.created_at)),btn("Закрыть жалобу",()=>more("close",{id:c.id}),"alt"))):[el("small","Жалоб нет")]),
-      el("h2","Активность сотрудников"),...M.staff.map(x=>box(el("div",`Сервер ${x.server}: ${x.nick||"без ника"}`,"t"),el("div",`Был: ${when(x.seen)} · жалоб: ${x.complaints}`),btn("Снять / очистить неактивного",()=>ex("remove",{server:x.server}),"alt"))),
-      el("h2","Очередь"),btn("👀 Посмотреть, как выглядит очередь",()=>{
-        tab="preview";$("m").replaceChildren();waiting(8);
-        $("m").prepend(btn("← Выйти из предпросмотра",()=>go("admin"),"alt"));scrollTo(0,0);$("m").scrollIntoView();
-      },"alt"),
-      el("h2","Дизайн сайта"),box(btn("❄️ Зимний",()=>setTheme("winter"),theme==="winter"?"":"alt"),btn("☀️ Обычный",()=>setTheme("normal"),theme==="normal"?"":"alt")),
-      el("h2","Действия по нику"),box(n,btn("Выдать ЧС",()=>more("bannick",{nick:n.value})),btn("Сбросить таймер смены ника",()=>more("resetnick",{nick:n.value}),"alt")));
-  }
   return v;
 }
 function payProof(o,d){
@@ -301,8 +284,40 @@ function payProof(o,d){
   }));
   return d;
 }
+function backButton(on){
+  const b=tg?.BackButton;if(!b)return false;
+  if(!backButton.set){backButton.set=true;b.onClick(()=>go("admin"))}
+  on?b.show():b.hide();return tg.isVersionAtLeast("6.1");
+}
+function adminPage(){
+  const back=btn("← Управление проектом",()=>go("admin"),"alt"),head=t=>[back,el("h2",t)];
+  if(tab==="admin")return[el("h2","Управление проектом"),...[["🚫 Чёрный список","a_ban"],["👀 Как выглядит очередь","a_queue"],["👮 Сотрудники","a_staff"],["📰 Сделать новость","a_news"],["⚠️ Жалобы","a_jal"],["🎨 Дизайн сайта","a_theme"]].map(([t,k])=>btn(t+(k==="a_staff"&&X.coop.length?` (${X.coop.length})`:k==="a_jal"&&M.complaints.length?` (${M.complaints.length})`:""),()=>go(k),"alt"))];
+  if(tab==="a_ban"){
+    const n=field("Name_Surname"),id=field("Telegram ID"),why=field("Причина");
+    return[...head("Чёрный список"),box(el("small","По нику"),n,btn("Выдать ЧС",()=>more("bannick",{nick:n.value})),btn("Сбросить таймер смены ника",()=>more("resetnick",{nick:n.value}),"alt")),
+      box(el("small","По Telegram ID"),id,why,btn("Выдать ЧС",()=>ex("ban",{id:+id.value,text:why.value}))),
+      ...(X.black.length?X.black.map(b=>box(el("div",`${b.nick||""} ID ${b.telegram_id}`,"t"),el("small",b.reason),btn("Снять ЧС",()=>ex("unban",{id:b.telegram_id}),"alt"))):[el("small","Список пуст")])];
+  }
+  if(tab==="a_staff")return[...head("Сотрудники"),...M.staff.map(x=>box(el("div",`Сервер ${x.server}: ${x.nick||"без ника"}`,"t"),el("div",`Был: ${when(x.seen)} · жалоб: ${x.complaints}`),btn("Снять с должности",()=>ex("remove",{server:x.server}),"alt"))),
+    el("h2","Заявки на сотрудничество"),...(X.coop.length?X.coop.map(r=>{const d=box(el("div",`${r.nick} · сервер ${r.server_id}`,"t"));r.urls.forEach(u=>{const i=el("img");i.src=u;d.append(i)});d.append(btn("Одобрить",()=>ex("decide",{id:r.id,ok:true})),btn("Отклонить",()=>ex("decide",{id:r.id,ok:false}),"alt"));return d}):[el("small","Заявок нет")])];
+  if(tab==="a_news"){
+    const t=el("textarea"),f=el("input");t.placeholder="Текст новости";t.rows=5;t.maxLength=800;t.style.cssText="width:100%;padding:12px;border-radius:14px;background:#0007;color:inherit;font:inherit";f.type="file";f.accept="image/*";
+    const send=btn("Опубликовать",async()=>{
+      send.disabled=true;$("msg").textContent="Отправляю…";
+      try{const photo=f.files[0]?await shrink(f.files[0]):null;
+        const r=await fetch(API.replace(/api$/,"post"),{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({init:tg?.initData,text:t.value,photo})});
+        const j=await r.json();if(!r.ok)throw new Error(j.error);
+        t.value="";f.value="";await call();$("msg").textContent="Новость опубликована";
+      }catch(e){$("msg").textContent=e.message}
+      send.disabled=false});
+    return[...head("Новость"),box(t,el("small","Фото (по желанию)"),f,send)];
+  }
+  if(tab==="a_jal")return[...head("Жалобы"),...(M.complaints.length?M.complaints.map(c=>box(el("div","Сервер "+c.server_id,"t"),el("div",c.body),el("small",when(c.created_at)),btn("Закрыть жалобу",()=>more("close",{id:c.id}),"alt"))):[el("small","Жалоб нет")])];
+  if(tab==="a_theme")return[...head("Дизайн сайта"),box(btn("❄️ Зимний",()=>setTheme("winter"),theme==="winter"?"":"alt"),btn("☀️ Обычный",()=>setTheme("normal"),theme==="normal"?"":"alt"))];
+  return null;
+}
 function draw(){
-  if(!D||tab==="preview")return;
+  if(!D)return;
   let v=[];
   const grid=()=>{const g=el("div",null,"g");D.servers.forEach(s=>g.append(btn(`${s.id}${s.discount?" 🔥":s.active?" ✅":""}`,()=>go("servers",s.id),s.active?"":"alt")));return g};
   if(tab==="home"){
@@ -329,6 +344,9 @@ function draw(){
     if(!all.length)v.push(el("small","Заявок игроков пока нет"));
   }
   v=extra()||v;
+  if(D.owner&&(tab==="admin"||tab.startsWith("a_")))v=adminPage()||v;
+  $("nav").style.display=tab==="a_queue"?"none":"";
+  const hasBack=backButton(tab==="a_queue");
   const staff=D.owner||D.servers.some(x=>x.mine),fresh=D.orders.filter(o=>o.can&&o.status==="new").length;
   if(tab==="settings"){
     const open=(t,k)=>btn(t,()=>go(k),"alt");
@@ -352,11 +370,14 @@ function draw(){
       el("div",`До: ${new Date(end).toLocaleString("ru-RU",{timeZone:"Europe/Moscow",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"})} МСК`),
       el("small",`Сервер ${o.server_id}. Без оплаты в срок — чёрный список.`));
     d.style.border="2px solid var(--a)";return tab==="home"?payProof(o,d):d});
-  $("m").replaceChildren(...due,...additions(v));
+  if(tab==="a_queue"){
+    if(!$("ahead")){$("m").replaceChildren();waiting(8);
+      if(!hasBack){const l=el("small","Нажмите здесь, чтобы выйти из предпросмотра");l.onclick=()=>go("admin");$("m").append(l)}}
+  }else $("m").replaceChildren(...due,...additions(v));
   const m=$("m");m.style.animation="none";if(draw.last!==tab+sid){m.offsetWidth;m.style.animation="";draw.last=tab+sid}
   const tabs=[["home","🏠","Главная"],["servers","📝","Запись"],["profile","👤","Профиль"],["coop","🤝","Сотрудничество"],["help","💬","Поддержка"]];
   if(staff)tabs.push(["settings","⚙️","Мои настройки"+(fresh?` (${fresh})`:"")]);
-  $("nav").replaceChildren(...tabs.map(t=>btn(t[1]+" "+t[2],()=>{go(t[0]);if(t[0]!=="home")$("m").scrollIntoView({behavior:"smooth"})},tab===t[0]||t[0]==="help"&&tab==="dlg"||t[0]==="settings"&&["work","srv","chat","admin","sale","sched","price"].includes(tab)?"on":"")));
+  $("nav").replaceChildren(...tabs.map(t=>btn(t[1]+" "+t[2],()=>{go(t[0]);if(t[0]!=="home")$("m").scrollIntoView({behavior:"smooth"})},tab===t[0]||t[0]==="help"&&tab==="dlg"||t[0]==="settings"&&["work","srv","chat","admin","sale","sched","price"].includes(tab)||tab.startsWith("a_")?"on":"")));
   badge();
 }
 // очередь на вход: при сбое проверки пускаем, чтобы сайт не закрылся для всех
