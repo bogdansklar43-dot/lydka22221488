@@ -1,525 +1,114 @@
-<!doctype html>
-<html lang="ru"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ФСИН Выпуск</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed&family=Sofia+Sans+Extra+Condensed:ital,wght@1,900&family=Caveat:wght@700&family=Rubik+Wet+Paint&display=swap">
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<!-- ДИЗАЙН 2.0: вставить целиком перед </body> -->
 <style>
-@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Sofia+Sans+Extra+Condensed:ital,wght@1,800;1,900&family=Rubik+Wet+Paint&display=swap");
-:root{--a:#ffb00f;--bg:#0e0a08;--c:#1f1a18;--l:#ffffff17;--m:#a39a93;
---haze1:#b98a68;--haze2:#5c3822;--glow:#ffc38a66;
---head:"Sofia Sans Extra Condensed",sans-serif}
-body.winter{--haze1:#8294ab;--haze2:#2b3a55;--glow:#cfe4ff55;--c:#171d29;--bg:#090c12}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;overflow-x:hidden;padding:0 16px 30px;color:#f5f2ee;font:15px/1.55 "Open Sans",system-ui,sans-serif;
-background:radial-gradient(ellipse at 80% 110px,var(--glow),transparent 300px),linear-gradient(var(--haze1),var(--haze2) 260px,#1b100a 560px,var(--bg) 820px) no-repeat var(--bg)}
-body::before{content:"";position:absolute;inset:330px 0 auto;height:420px;pointer-events:none;opacity:.05;z-index:-1;
-background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400' fill='none' stroke='white' stroke-width='9' stroke-linecap='round'%3E%3Cpath d='M20 300C90 90 190 80 140 240S250 360 280 160s100-90 90 40M40 120l120 240M230 60c90 30 60 150-30 130'/%3E%3C/svg%3E") right/420px no-repeat}
-main{position:relative;max-width:30rem;margin:auto}
-h1,h2,.t,button{font-family:var(--head);font-style:italic;font-weight:900;text-transform:uppercase}
-h1{margin:0;font-size:4rem;line-height:.9;text-align:center}
-h2{font-size:2.2rem;line-height:1;margin:32px 0 12px}
-.t{color:#fff;font-size:1.5rem;line-height:1.15}
-small{display:block;color:var(--m);font-size:.8rem;margin-top:4px}
-
-.hdr{position:sticky;top:0;z-index:12;display:flex;align-items:center;gap:9px;margin:0 -16px;padding:10px 14px;background:#140d09cc;backdrop-filter:blur(14px);border-bottom:1px solid var(--l);font-family:var(--head);font-style:italic;font-weight:900;text-transform:uppercase}
-.hdr svg{width:42px;height:42px;flex:none}
-.brand{flex:1;min-width:0;font-size:1.25rem;line-height:.9}.brand i{display:block;color:var(--a)}
-
-button,input,select,textarea{width:100%;margin-top:8px;padding:13px;border-radius:12px;font-size:1rem;color:inherit}
-button{cursor:pointer;font-size:1.4rem;line-height:1.1;color:#140d02;background:var(--a);border:2px solid #ffc94d;border-radius:14px;transition:filter .15s,transform .1s}
-button:hover{filter:brightness(1.08)}button:active{transform:scale(.98)}
-button:disabled{opacity:.4;cursor:default}
-button.alt{color:#fff;background:#1b1614d9;border-color:#ffffff24;box-shadow:inset 0 1px #ffffff3d,0 8px 20px #0005}
-:focus-visible{outline:2px solid #fff;outline-offset:2px}
-input,select,textarea{font-family:"Open Sans",sans-serif;background:#0b0807;border:1px solid #ffffff21}
-input:focus,select:focus,textarea:focus{outline:0;border-color:var(--a)}
-select option{background:#1f1a18}
-
-.hdr button{width:auto;flex:none;margin:0;padding:8px 18px;font-size:1.2rem;border-radius:11px}
-.hdr #burger{position:relative;padding:8px 13px;color:#fff;background:#ffffff14;border-color:#ffffff30}
-#burger.dot::after{content:"";position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:#ff3b30}
-#nav{position:fixed;inset:64px 0 0;z-index:11;display:none;flex-direction:column;gap:8px;padding:18px 16px 40px;overflow:auto;background:#0e0a08fa}
-body.menu{overflow:hidden}body.menu #nav{display:flex}
-#nav button{flex:none;margin:0;padding:15px 18px;text-align:left;font-size:1.7rem;color:#ffffffb3;background:none;border:0;border-bottom:1px solid var(--l);border-radius:0}
-#nav button.on{color:var(--a);background:#ffb00f14}
-body.noq #burger,body.noq #go,body.inner .hero,.ribbon{display:none}
-
-.hero{padding:34px 0 20px;margin-bottom:6px;border-bottom:1px solid var(--l)}
-.hero .tag{position:relative;width:max-content;max-width:100%;margin:0 0 20px;padding-bottom:10px;color:var(--a);font:1.15rem/1.3 "Rubik Wet Paint",cursive;transform:rotate(-3deg)}
-.hero .tag::before,.hero .tag::after{content:"";position:absolute;left:0;right:-6%;bottom:4px;height:3px;border-radius:50%;background:var(--a)}
-.hero .tag::after{left:12%;right:35%;bottom:-3px}
-.hero h1{text-align:left;font-size:clamp(3.4rem,17.5vw,7.5rem);line-height:.83;letter-spacing:-.5px;text-shadow:0 6px 28px #0006}
-.hero p{margin:20px 0 0;color:#e8e1da;max-width:26rem}
-
-#msg{text-align:center;color:var(--a);font-weight:600}
-#m>button:not(.alt){margin:12px 0 4px;padding:18px;font-size:1.8rem}
-
-.news-bar{display:flex;align-items:center;gap:10px;margin:0 -16px 12px;padding:10px 16px;white-space:nowrap;border-bottom:1px solid var(--l);background:linear-gradient(90deg,#2b1236,#4b1b14 45%,#4a3308 80%,#2c220a);font:italic 900 1.15rem var(--head);text-transform:uppercase}
-.news-bar b{flex:none;padding:1px 9px;border-radius:7px;background:#e8402f}
-.news-bar span{overflow:hidden;text-overflow:ellipsis}
-
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
-.stat{overflow:hidden;border-radius:14px;border:1px solid var(--l);background:#211b19e6;font-family:var(--head);font-style:italic;font-weight:900;text-transform:uppercase}
-.stat b{display:block;padding:8px 14px;font-size:2.3rem;line-height:1.1}
-.stat span{display:block;padding:10px 14px;font-size:1.05rem;line-height:1.1;background:#47230a;color:#ff9133}
-.stat+.stat span{background:#163119;color:#63d581}
-
-.box,.post{margin:12px 0;border-radius:16px;border:1px solid var(--l);background:color-mix(in srgb,var(--c) 92%,transparent);box-shadow:0 10px 26px #0006;overflow-wrap:anywhere}
-.box{padding:16px}
-.post{overflow:hidden;cursor:pointer}
-.txt{padding:14px 16px}
-.pic{display:flex;flex-direction:column;align-items:center;padding:18px;color:#fff;font-family:var(--head);font-style:italic;font-weight:900;background:repeating-linear-gradient(115deg,#0000 0 26px,#ffffff0d 26px 36px),linear-gradient(150deg,#7a451c,#24120a)}
-.pic b{font-size:6.5rem;line-height:.95}.pic small{font-size:1.1rem;color:#ffd9a8;margin:0}
-.pic span{padding:1px 14px;border-radius:8px;background:var(--a);color:#140d02;font-size:1.2rem}
-.off .pic{filter:grayscale(1) brightness(.7)}
-img{max-width:100%;margin-top:10px;border-radius:12px}
-
-.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.g button{padding:14px 0;margin:0}
-.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px}
-.slots button{margin:0;padding:10px 0;font-size:1.25rem;box-shadow:none}
-.slots button:disabled{text-decoration:line-through}.slots small{grid-column:1/-1}
-input[type=range]{accent-color:var(--a);background:none;border:0;padding:8px 0}
-input[type=file]{font-size:.8rem;color:var(--m)}
-input[type=file]::file-selector-button{margin-right:10px;padding:6px 12px;border:0;border-radius:8px;background:#ffffff1c;color:#fff;font:italic 900 1rem var(--head);text-transform:uppercase}
-
-.legal{margin:40px 0 0;padding-top:18px;border-top:1px solid var(--l);color:var(--m);font-size:.75rem;text-align:center}
-.flake{position:fixed;top:-20px;z-index:8;display:none;pointer-events:none;color:#fff;animation:fall linear infinite}
-body.winter .flake:nth-of-type(odd){display:block}
-@keyframes fall{to{transform:translate(30px,108vh) rotate(360deg)}}
-@media(min-width:760px){main{max-width:46rem}.hdr{padding:12px 16px}.hero{padding-top:60px}#m>button:not(.alt){width:60%}}
-@media(prefers-reduced-motion:reduce){.flake{animation:none;display:none!important}button{transition:none}}
-</style></head><body>
-<header class="hdr"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#1b120c" stroke="#ffb20f" stroke-width="2.5"/><path d="M15 34V22a9 9 0 0 1 18 0v12z" fill="#e8860c"/><path d="M18 34a6 6 0 0 1 12 0z" fill="#fff6e6"/><path d="M7 14l8 4v18l-8-2zM41 14l-8 4v18l8-2z" fill="none" stroke="#ffb20f" stroke-width="2.5"/></svg><div class="brand">Ближе<i>к свободе</i></div><button id="go" type="button">Записаться</button><button id="burger" type="button" aria-label="Меню">☰</button></header><nav id="nav"></nav><main><section class="hero"><div class="tag">Свобода ближе, чем кажется</div><h1>Онлайн-запись<br>на выпуск</h1><p>Выберите сервер и удобное время. Стоимость фиксируется в момент записи, оплата производится в течение суток после выпуска.</p><div class="ribbon" aria-hidden="true"><span>СВОБОДА БЛИЖЕ ★ ЗАПИСЬ ОНЛАЙН ★ ФСИН ВЫПУСК ★ СВОБОДА БЛИЖЕ ★ ЗАПИСЬ ОНЛАЙН ★ ФСИН ВЫПУСК ★ СВОБОДА БЛИЖЕ ★ ЗАПИСЬ ОНЛАЙН ★ ФСИН ВЫПУСК ★ СВОБОДА БЛИЖЕ ★ ЗАПИСЬ ОНЛАЙН ★ ФСИН ВЫПУСК ★ </span></div></section><div id="msg">Загрузка…</div><div id="m"></div><footer class="legal">«Ближе к свободе» — фан-проект игроков. Не является официальным сайтом Hassle Online. Все расчёты в игровой валюте.</footer></main>
+body{padding-bottom:110px}
+button{position:relative;overflow:hidden;margin-bottom:5px;border:0;color:#2a1700;text-shadow:0 1px 0 #ffe29a;background:linear-gradient(#ffd96b,#ffb30f 50%,#ee9400);box-shadow:inset 0 1px 0 #fff9,inset 0 -3px 4px #9a560055,0 5px 0 #844a00,0 10px 18px #0008;transition:transform .08s,box-shadow .08s,filter .2s;-webkit-tap-highlight-color:transparent;user-select:none}
+button:active{transform:translateY(4px);box-shadow:inset 0 2px 6px #0006,0 1px 0 #844a00,0 3px 8px #0006}
+button.alt{color:#f7f3ef;text-shadow:0 -1px 0 #000;border:0;background:linear-gradient(#453b36,#2c2522 50%,#201a18);box-shadow:inset 0 1px 0 #ffffff30,inset 0 -2px 3px #0006,0 5px 0 #0b0807,0 10px 18px #0007}
+button.alt:active{box-shadow:inset 0 2px 7px #000b,0 1px 0 #0b0807}
+button:disabled{filter:grayscale(.8);transform:none}
+.g{gap:11px 8px}.slots{gap:11px 7px}
+.slots button{box-shadow:inset 0 1px 0 #fff6,0 3px 0 #844a00}.slots button.alt{box-shadow:inset 0 1px 0 #ffffff26,0 3px 0 #0b0807}
+.hdr #burger{overflow:visible;text-shadow:none;color:#fff;background:linear-gradient(#453b36,#241e1c);box-shadow:inset 0 1px 0 #ffffff30,0 3px 0 #0b0807}
+#go{display:none}
+#nav button,#nav button:active{box-shadow:none;text-shadow:none}
+body.menu #nav button{animation:side .3s both}
+#nav button:nth-child(2){animation-delay:.04s}#nav button:nth-child(3){animation-delay:.08s}#nav button:nth-child(4){animation-delay:.12s}#nav button:nth-child(n+5){animation-delay:.16s}
+#nav{padding-bottom:120px}
+.rip{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:#fff7;pointer-events:none;animation:rip .5s ease-out forwards}
+.box,.post,.stat{border-color:#ffffff1a;box-shadow:inset 0 1px 0 #ffffff17,0 14px 30px #0007}
+.box{background:linear-gradient(165deg,#ffffff0b,#0000 45%),var(--c)}
+.post{transition:transform .2s,border-color .2s}.post:active{transform:scale(.98);border-color:var(--a)}
+.box[class*=st-]{border-left:5px solid var(--a)}.box.st-paid{border-left-color:#63d581}.box.st-rejected,.box.st-overdue{border-left-color:#ff5a4c}.box.st-cancelled{border-left-color:#777}
+input:not([type=range]):not([type=checkbox]),select,textarea{box-shadow:inset 0 2px 6px #0009;transition:border-color .2s,box-shadow .2s}
+input:not([type=range]):focus,select:focus,textarea:focus{box-shadow:inset 0 2px 6px #0009,0 0 0 4px #ffb00f30}
+input[type=file]{border:2px dashed #ffffff30;text-align:center}
+.thumb{display:block;max-height:150px;animation:pop .3s}
+input[type=range]{-webkit-appearance:none;appearance:none;height:34px;padding:0;background:none}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:9px;background:linear-gradient(90deg,var(--a) var(--p,100%),#0b0807 var(--p,100%));box-shadow:inset 0 2px 4px #000a}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c9c1ba 55%,#817972);box-shadow:0 4px 8px #000a}
+#msg{position:fixed;z-index:30;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));max-width:420px;margin:auto;padding:13px 16px;border-radius:14px;background:#2a211df5;border:1px solid #ffb00f80;box-shadow:0 12px 30px #000a;opacity:0;pointer-events:none;transform:translateY(14px);transition:.25s}
+#msg.show{opacity:1;transform:none}
+#dock{position:fixed;z-index:13;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:460px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;border-radius:22px;background:#1a1412f2;border:1px solid #ffffff1f;box-shadow:inset 0 1px 0 #ffffff1f,0 14px 34px #000b}
+#dock button{display:flex;flex-direction:column;align-items:center;gap:3px;margin:0;padding:8px 0;font-size:.95rem;color:#a39a93;text-shadow:none;background:none;box-shadow:none;border-radius:16px}
+#dock button.on{color:#2a1700;background:linear-gradient(#ffd96b,#ee9400);box-shadow:inset 0 1px 0 #fff9,0 3px 0 #844a00}
+#dock svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#dock .dot::after{content:"";position:absolute;top:6px;right:22%;width:9px;height:9px;border-radius:50%;background:#ff3b30}
+body.noq #dock,body:has(textarea:focus,input:not([type=range],[type=file],[type=checkbox]):focus) #dock{display:none}
+#m{animation:up .35s ease-out}
+#m.enter>*{animation:up .4s both}#m.enter>:nth-child(2){animation-delay:.05s}#m.enter>:nth-child(3){animation-delay:.1s}#m.enter>:nth-child(n+4){animation-delay:.15s}
+#m:empty::after{content:"";display:block;height:240px;margin-top:16px;border-radius:16px;background:linear-gradient(100deg,#ffffff0a 30%,#ffffff1f 50%,#ffffff0a 70%) 0/300% 100%;animation:shine 1.2s linear infinite}
+#doors{position:fixed;inset:0;z-index:40;pointer-events:none}
+#doors i{position:absolute;top:0;bottom:0;width:50.5%;background:repeating-linear-gradient(90deg,#0000 0 30px,#6d625b 30px 34px,#2b2421 34px 40px),#0e0a08;animation:open .9s .35s cubic-bezier(.7,0,.25,1) forwards}
+#doors i:first-child{left:0;border-right:4px solid var(--a);--x:-102%}#doors i:last-child{right:0;border-left:4px solid var(--a);--x:102%}
+@keyframes open{to{transform:translateX(var(--x))}}
+@keyframes rip{to{transform:scale(18);opacity:0}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+@keyframes side{from{opacity:0;transform:translateX(-24px)}}
+@keyframes pop{from{opacity:0;transform:scale(.8)}}
+@keyframes shine{to{background-position:-300% 0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#doors{display:none}}
+</style>
 <script>
-const API="https://uhfleqemtdlpmqlikbgb.supabase.co/functions/v1/api",tg=window.Telegram?.WebApp;
-tg?.ready();tg?.expand();
-let D,tab="home",sid=null;
-const $=i=>document.getElementById(i);
-const el=(t,text,c)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;if(c)e.className=c;return e};
-const box=(...k)=>{const d=el("div",null,"box");d.append(...k.filter(Boolean));return d};
-const btn=(t,f,c)=>{const b=el("button",t.replace(/^(?![▶◀])[\p{Extended_Pictographic}\uFE0F]+\s+/u,""),c);b.onclick=f;return b};
-const when=t=>new Date(t).toLocaleString("ru-RU",{timeZone:"Europe/Moscow",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+" МСК";
-const cost=(s,m)=>Math.round(s.price*m/55*(100-s.discount)/100);
-const num=n=>n.toLocaleString("ru-RU")+" игр. ₽";
-async function call(action,a){
-  $("msg").textContent=action?"Отправляю…":"";
-  try{
-    const r=await fetch(API,{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({init:tg?.initData,action,a})});
-    const j=await r.json();if(!r.ok)throw new Error(j.error);
-    D=j;$("msg").textContent=action?"Готово":"";draw();return true;
-  }catch(e){$("msg").textContent=e.message;return false}
-}
-const go=(t,s)=>{document.body.classList.remove("menu");$("burger").textContent="☰";scrollTo(0,0);tab=t;sid=s??null;draw();if(["work","admin","profile","a_staff","a_jal"].includes(t))more();if(["admin","a_staff","chat"].includes(t))ex();scrollTo(0,0)};
-let coopSid=1;
-function post(n){
-  const [body,img]=n.body.split("\n[img]");n={...n,body};
-  const num=(n.body.match(/Сервер (\d+)/)||[])[1],staff=n.kind==="staff",hired=staff&&n.body.includes("активен");
-  const title=staff?(hired?"Новый сотрудник!":"Сотрудник ушёл"):n.kind==="discount"?"🔥 Скидка":n.kind==="schedule"?"🗓 Новый график":"📢 Объявление";
-  const d=el("div",null,"post "+n.kind+(staff&&!hired?" off":""));
-  if(num){const p=el("div",null,"pic");p.append(el("small","СЕРВЕР"),el("b",num),el("span",staff?(hired?"ОТКРЫТ":"ЗАКРЫТ"):"ФСИН"));d.append(p)}
-  const t=el("div",null,"txt");t.append(el("div",title,"t"),el("div",hired?"На сервере "+num+" появился сотрудник. Запись открыта!":n.body),el("small","🕒 "+when(n.created_at)));
-  d.append(t);if(img){const i=el("img");i.src=img;i.style.cssText="display:block;width:100%;margin:0;border-radius:0";d.prepend(i)}if(num&&n.kind!=="owner"){d.onclick=()=>go(n.kind==="schedule"?"graph":"servers",+num)}return d;
-}
-function server(s){
-  const choose=el("select");D.servers.forEach(x=>{const o=el("option",`Сервер ${x.id}${x.active?"":" — нет сотрудника"}`);o.value=x.id;choose.append(o)});choose.value=s.id;choose.onchange=()=>go("servers",+choose.value);
-  const out=[el("h2","Запись"),choose,box(el("div",s.active?"Сотрудник активен":"Нет сотрудника","t"),el("div",`1 минута: ${num(cost(s,1))}${s.discount?` (скидка ${s.discount}%)`:""}`),el("small",`55 минут: ${num(cost(s,55))}`))];
-  if(s.mine)return[el("h2","Запись"),choose,box(el("div","Это ваш сервер "+s.id,"t"),el("p","Записаться к себе нельзя."),btn("⚙️ Настройки сервера",()=>go("srv",s.id)))];
-  if(!s.active){const o=box(el("div","Здесь пока нет сотрудника","t"),el("p","Хотите выпускать игроков на сервере "+s.id+"? Подайте заявку, и после одобрения сервер станет вашим."),btn("🤝 Стать сотрудником",()=>{coopSid=s.id;go("coop")}));return out.concat(o,btn("Назад к серверам",()=>go("servers"),"alt"))}
-  if(D.banned)return out.concat(box(el("div","Вы в чёрном списке, запись недоступна.")));
-  if(!D.user.nick)return out.concat(btn("Укажите ник в Профиле",()=>go("profile")));
-  const slot={value:""},day=el("select"),times=el("div",null,"slots"),min=el("input"),gid=el("input"),file=el("input"),price=el("div",null,"t");
-  const busy=new Set(D.busy.filter(b=>b.server_id===s.id).map(b=>Date.parse(b.slot_at)));
-  const day0=Math.floor((Date.now()+108e5)/864e5)*864e5-108e5;
-  const msk=(t,o)=>new Date(t).toLocaleString("ru-RU",{timeZone:"Europe/Moscow",...o});
-  for(let i=0;i<7;i++){const d=day0+i*864e5,o=el("option",msk(d,{weekday:"long",day:"numeric",month:"long"})+(s.days.includes(new Date(d+108e5).getUTCDay()||7)?"":" (выходной)"));o.value=d;day.append(o)}
-  const slots=()=>{
-    const d=+day.value,list=[];slot.value="";
-    if(s.days.includes(new Date(d+108e5).getUTCDay()||7))for(const [from,to] of s.shifts){
-      const mm=x=>+x.slice(0,2)*60+ +x.slice(3);
-      for(let k=mm(from);k+45<=mm(to);k+=45){
-        const t=d+k*6e4,b=el("button",new Date(t+108e5).toISOString().slice(11,16),"alt");b.disabled=t<=Date.now()||busy.has(t);
-        b.onclick=()=>{slot.value=new Date(t).toISOString();list.forEach(x=>x.className="alt");b.className=""};
-        list.push(b);
-      }
-    }
-    times.replaceChildren(...(list.length?list:[el("small","В этот день записи нет")]));
-  };
-  day.onchange=slots;slots();
-  min.type="range";min.min=1;min.max=55;min.value=55;gid.placeholder="ID в игре";gid.inputMode="numeric";file.type="file";file.accept="image/*";
-  const upd=()=>price.textContent=`${min.value} мин — к оплате ${num(cost(s,+min.value))}`;min.oninput=upd;upd();
-  const send=btn("Записаться",async()=>{
-    if(!slot.value||!gid.value||!file.files[0]){$("msg").textContent="Заполните все поля и добавьте скриншот";return}
-    send.disabled=true;
-    try{
-      const i=await createImageBitmap(file.files[0]),k=Math.min(1,1280/i.width),c=el("canvas");
-      c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);
-      if(await call("book",{server:s.id,slot:slot.value,minutes:+min.value,game_id:gid.value,shot:c.toDataURL("image/jpeg",.7).split(",")[1]}))go("profile");
-    }catch(e){$("msg").textContent="Не удалось прочитать картинку"}
-    send.disabled=false;
+(()=>{
+const doors=el("div");doors.id="doors";doors.append(el("i"),el("i"));document.body.append(doors);setTimeout(()=>doors.remove(),1400);
+
+const dock=el("nav");dock.id="dock";
+const items=[["home","Главная",'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>'],["servers","Запись",'<path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4"/>'],["profile","Профиль",'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-9 15-9 16 0"/>'],["help","Поддержка",'<path d="M4 4h16v12H9l-5 4z"/>']];
+items.forEach(([k,t,p])=>{const b=el("button");b.type="button";b.dataset.k=k;b.innerHTML=`<svg viewBox="0 0 24 24">${p}</svg>${t}`;b.onclick=()=>go(k);dock.append(b)});
+document.body.append(dock);
+const mark=()=>dock.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===(tab==="dlg"?"help":tab)));
+mark();
+
+const oBadge=badge;badge=()=>{oBadge();dock.lastChild.classList.toggle("dot",$("burger").classList.contains("dot"))};
+const oOrder=order;order=o=>{const d=oOrder(o);d.classList.add("st-"+o.status);return d};
+
+const oDraw=draw;
+let timer;
+draw=function(){
+  const before=draw.last;oDraw();mark();
+  const m=$("m");
+  if(before!==draw.last){m.classList.add("enter");clearTimeout(timer);timer=setTimeout(()=>m.classList.remove("enter"),700)}
+  m.querySelectorAll(".box").forEach(d=>{
+    const acc=d.textContent.match(/Куда: счёт (.+?)До: /);
+    if(acc)d.append(btn("Скопировать счёт",()=>navigator.clipboard.writeText(acc[1]).then(()=>$("msg").textContent="Счёт скопирован",()=>$("msg").textContent="Не удалось скопировать"),"alt"));
   });
-  return out.concat(box(el("small","День (время московское)"),day,el("small","Время"),times,el("small","Сколько минут снять (1–55)"),min,price,gid,el("small","Скриншот статистики и /c 60"),file,send));
-}
-async function sale(server,value,hours){
-  const r=await fetch(API.replace(/api$/,"sale"),{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({init:tg?.initData,server,value,hours})});
-  const j=await r.json();if(!r.ok)throw new Error(j.error);return j;
-}
-function lock(b,until){
-  const label=b.textContent,end=Date.parse(until||0),was=b.disabled;
-  const tick=()=>{const left=Math.ceil((end-Date.now())/1000);
-    if(!(left>0)){b.disabled=was;b.textContent=label;return}
-    b.disabled=true;b.textContent="⏳ "+[left/3600,left/60%60,left%60].map(x=>String(Math.floor(x)).padStart(2,"0")).join(":");
-    setTimeout(()=>{if(b.isConnected)tick()},1000)};
-  tick();
-}
-function panel(s,part){
-  if(part==="srv"){
-    const out=[];
-    if(D.owner)out.push(btn(s.mine?"Снять себя с сервера":"Стать сотрудником сервера",()=>call("assign",{server:s.id,on:!s.mine}),"alt"));
-    if(s.mine||D.owner&&s.active)out.push(...[["sale",`🔥 Скидка${s.discount?" · сейчас "+s.discount+"%":""}`],["sched","🗓 График"],["price","💰 Цена и счёт"]].map(([k,t])=>btn(t,()=>go(k,s.id))));
-    else out.push(box(el("small","Настройки появятся, когда на сервере будет сотрудник.")));
-    return out;
-  }
-  if(part==="sale"){
-    const hours=pick([1,2,3,6,12,24].map(h=>[h,h+" ч"])),pct=pick([10,25,50,75].map(v=>[v,"Скидка "+v+"%"])),info=el("small",s.discount?"Сейчас скидка "+s.discount+"%":"Сейчас скидки нет"),sum=el("div",null,"t");
-    const calc=()=>sum.textContent="55 минут = "+num(Math.round(s.price*(100-pct.value)/100));pct.onchange=calc;calc();
-    const run=async(v,h)=>{$("msg").textContent="Отправляю…";try{await sale(s.id,v,h);await call();$("msg").textContent=v?"Скидка включена":"Скидка выключена"}catch(e){$("msg").textContent=e.message}};
-    if(s.discount)sale(s.id).then(j=>{if(j.until)info.textContent+=", действует до "+when(j.until)}).catch(()=>{});
-    const off=btn("Выключить скидку",()=>run(0),"alt"),on=btn("Включить",()=>run(+pct.value,+hours.value));off.disabled=on.disabled=true;
-    sale(s.id).then(j=>{on.disabled=false;off.disabled=!s.discount;lock(on,j.discountLock);lock(off,j.discountLock)}).catch(e=>$("msg").textContent=e.message);
-    return[el("h2","Скидка"),box(info,el("small","На сколько времени"),hours,el("small","Размер скидки"),pct,sum,on,off,el("small","Изменить или выключить можно не раньше чем через 1 час."))];
-  }
-  if(part==="price"){
-    const p=field("Цена за 1 минуту"),acc=field("Счёт для оплаты"),sum=el("div",null,"t"),old=Math.round(s.price/55);
-    p.type="number";p.value=old;acc.value=s.pay||"";
-    const val=()=>+p.value===old?s.price:+p.value*55,calc=()=>sum.textContent="55 минут = "+num(val());p.oninput=calc;calc();
-    const save=btn("Сохранить цену",()=>ex("price",{server:s.id,price:val(),pay:s.pay||""}));save.disabled=true;
-    sale(s.id).then(j=>{save.disabled=false;lock(save,j.priceLock)}).catch(e=>$("msg").textContent=e.message);
-    return[el("h2","Цена"),box(el("small","Цена за 1 минуту (менять раз в 24 часа)"),p,sum,save),box(el("small","Счёт для оплаты"),acc,btn("Сохранить счёт",()=>ex("price",{server:s.id,price:s.price,pay:acc.value})))];
-  }
-  const show=x=>x?x.join("-"):"",m=field("11:00-14:00"),e=field("19:00-00:00");
-  m.value=show(s.shifts.find(x=>x[0]<"15:00"));e.value=show(s.shifts.find(x=>x[0]>="15:00"));
-  return[el("h2","График (МСК)"),box(el("small","Утро"),m,el("small","Вечер"),e,el("small","Места создаются сами: каждые 45 минут от начала смены."),btn("Сохранить график",()=>call("schedule",{server:s.id,morning:m.value,evening:e.value})))];
-}
-function order(o){
-  const names={new:"Ожидает выпуска",released:"Выпущен, ожидает оплаты",paid:"Оплачено",rejected:"Отклонено",cancelled:"Отменено",overdue:"Просрочено, ЧС"};
-  const d=box(el("div",`Сервер ${o.server_id} · ${when(o.slot_at)}`,"t"),el("div",`${o.minutes} мин · ${num(o.final_price)}`),el("div",names[o.status]));
-  if(o.status==="released"){
-    const left=Math.max(0,Date.parse(o.released_at)+864e5-Date.now()),pay=D.servers[o.server_id-1].pay;
-    d.append(el("div",`Осталось на оплату: ${Math.floor(left/36e5)} ч ${Math.floor(left/6e4)%60} мин${pay?". Счёт: "+pay:""}`));
-  }
-  if(o.can&&tab==="work"){
-    d.append(el("div",`${o.users?.nick}, ID ${o.game_id}`));
-    if(o.url){const i=el("img");i.src=o.url;d.append(i)}
-    const set=st=>()=>call("order",{id:o.id,status:st});
-    if(o.status==="new")d.append(btn("Выпущен",()=>{if(!D.servers[o.server_id-1].pay){$("msg").textContent="Сначала укажите счёт: Настройки сервера → Цена и счёт";scrollTo(0,0);return}set("released")()}),btn("Отказать",set("rejected"),"alt"));
-    if(o.status==="released")d.append(btn("Оплачено",set("paid")));
-  }
-  return payProof(o,d);
-}
-let X={chat:[],support:[],coop:[],black:[],staff:false,owner:false};
-const shrink=async f=>{const i=await createImageBitmap(f),k=Math.min(1,1280/i.width),c=el("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.7).split(",")[1]};
-async function ex(action,a){
-  try{
-    const r=await fetch(API.replace(/api$/,"extra"),{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({init:tg?.initData,action,a})});
-    const j=await r.json();if(!r.ok)throw new Error(j.error);
-    X=j;if(action){$("msg").textContent="Готово";await call()}draw();return true;
-  }catch(e){$("msg").textContent=e.message;return false}
-}
-const field=ph=>{const i=el("input");i.placeholder=ph;return i};
-const pick=list=>{const s=el("select");list.forEach(([v,t])=>{const o=el("option",t);o.value=v;s.append(o)});return s};
-const nums=()=>Array.from({length:21},(_,i)=>[i+1,"Сервер "+(i+1)]);
-const msg=(who,m)=>box(el("small",who+" · "+when(m.at)),el("div",m.body));
-let dkey="";const drafts={};
-const incoming=m=>m.own?m.who!=="Игрок":m.who==="Игрок";
-const dialogs=()=>X.support.reduce((o,m)=>{(o[(m.own?"me":m.user)+"|"+m.target+"|"+m.server]??=[]).push(m);return o},{});
-const unread=(k,l)=>l.filter(m=>incoming(m)&&m.at>(localStorage.getItem("seen:"+k)||"")).length;
-const title=m=>m.own?(m.target==="dev"?"Разработчик":"Ответственный · сервер "+m.server):m.nick+(m.server?" · сервер "+m.server:"");
-function badge(){
-  const n=Object.entries(dialogs()).reduce((a,[k,l])=>a+unread(k,l),0);
-  document.querySelectorAll("#nav button").forEach(b=>{if(b.textContent.includes("Поддержка"))b.textContent="Поддержка"+(n?" 🔴 "+n:"")});
-  $("burger").classList.toggle("dot",n>0);
-}
-function extra(){
-  if(tab==="chat"){const i=field("Сообщение команде");return[el("h2","Чат сотрудников"),...X.chat.map(m=>msg(m.who,m)),i,btn("Отправить",()=>ex("chat",{text:i.value}))]}
-  if(tab==="help"){
-    const to=pick([["dev","Написать разработчику"],["staff","Написать ответственному за сервер"]]),sv=pick(nums()),t=field("Ваше сообщение");
-    sv.hidden=true;to.onchange=()=>sv.hidden=to.value!=="staff";
-    const send=btn("Отправить",async()=>{const srv=to.value==="staff"?+sv.value:null;if(await ex("support",{target:to.value,server:+sv.value,text:t.value})){dkey="me|"+to.value+"|"+srv;go("dlg")}});
-    const list=Object.entries(dialogs()).sort((a,b)=>b[1].at(-1).at.localeCompare(a[1].at(-1).at));
-    return[el("h2","Поддержка"),el("h2","Диалоги"),...(list.length?list.map(([k,l])=>{
-      const n=unread(k,l),d=box(el("div",(n?`🔴 ${n} · `:"💬 ")+title(l[0]),"t"),el("div",l.at(-1).body.slice(0,60)),el("small",when(l.at(-1).at)));
-      d.onclick=()=>{dkey=k;go("dlg")};return d}):[el("small","Диалогов пока нет")]),el("h2","Новое обращение"),box(to,sv,t,send)];
-  }
-  if(tab==="dlg"){
-    const l=dialogs()[dkey];if(!l)return[btn("← Все диалоги",()=>go("help"),"alt")];
-    const m=l[0],t=field("Сообщение");t.value=drafts[dkey]||"";t.oninput=()=>drafts[dkey]=t.value;
-    localStorage.setItem("seen:"+dkey,l.at(-1).at);
-    const send=btn("Отправить",async()=>{const text=t.value.trim();if(!text)return;send.disabled=true;delete drafts[dkey];
-      const ok=await ex(m.own?"support":"reply",{user:m.user,target:m.target,server:m.server,text});if(!ok){drafts[dkey]=text;send.disabled=false}});
-    return[btn("← Все диалоги",()=>go("help"),"alt"),el("h2",title(m)),...l.map(x=>{const d=box(el("small",x.who+" · "+when(x.at)),el("div",x.body));
-      if(incoming(x))d.style.marginRight="40px";else{d.style.marginLeft="40px";d.style.background="#3d2c0c"}return d}),t,send];
-  }
-  if(tab==="coop"){
-    const s=pick(nums());s.value=coopSid;s.onchange=()=>coopSid=+s.value;const f=["/mn + /c 60","/team_history + /c 60","Трудовая книжка"].map(()=>{const i=el("input");i.type="file";i.accept="image/*";return i});
-    const send=btn("Отправить заявку",async()=>{
-      if(f.some(i=>!i.files[0])){$("msg").textContent="Добавьте все 3 скриншота";return}
-      send.disabled=true;$("msg").textContent="Отправляю…";
-      try{const shots=[];for(const i of f)shots.push(await shrink(i.files[0]));await ex("coop",{server:+s.value,shots})}catch(e){$("msg").textContent="Не удалось прочитать картинку"}
-      send.disabled=false});
-    return[el("h2","Сотрудничество"),box(s,...["/mn + /c 60","/team_history + /c 60","Трудовая книжка"].flatMap((n,i)=>[el("small",n),f[i]]),send)];
-  }
-  return null;
-}
-let M={pays:{},sent:[],complaints:[],staff:[]};
-async function more(action,a){
-  try{const r=await fetch(API.replace(/api$/,"more"),{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({init:tg?.initData,action,a})});
-    const j=await r.json();if(!r.ok)throw new Error(j.error);const changed=JSON.stringify(j)!==JSON.stringify(M);M=j;
-    if(action){$("msg").textContent="Готово";await call()}
-    if(changed&&!["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName)&&tab!=="servers")draw();return true;
-  }catch(e){if(action)$("msg").textContent=e.message;return false}
-}
-function homeTop(v){
-  const upd=D.news.find(n=>n.kind==="owner");
-  if(upd){const bar=el("div",null,"news-bar");bar.append(el("b","Новое"),el("span",upd.body.split("\n")[0]));v.unshift(bar)}
-  const stats=el("div",null,"stats"),tile=(n,t)=>{const d=el("div",null,"stat");d.append(el("b",String(n)),el("span",t));return d};
-  stats.append(tile(D.servers.filter(x=>x.active).length+" / 21","Серверов открыто"),tile(D.servers.filter(x=>x.active&&x.discount).length,"Скидок сейчас"));
-  v.splice(upd?2:1,0,stats);
-}
-for(let i=0;i<28;i++){const f=el("span",i%3?"❄":"❅","flake");f.style.cssText=`left:${Math.random()*100}%;font-size:${8+Math.random()*13}px;opacity:${.35+Math.random()*.6};animation-duration:${8+Math.random()*10}s;animation-delay:-${Math.random()*18}s`;document.body.append(f)}
-function additions(v){
-  if(tab==="home"){
-    const hot=D.servers.filter(x=>x.active&&x.discount);
-    v.splice(1,0,btn("📢 Наш Telegram-канал",()=>tg.openTelegramLink("https://t.me/Closer_to_freedom"),"alt"),
-      ...(hot.length?[el("h2","Горячие скидки"),...hot.map(x=>{const b=box(el("div",`Сервер ${x.id}: −${x.discount}%`,"t"),el("div",num(cost(x,55))+" за 55 минут"));b.onclick=()=>go("servers",x.id);return b})]:[]));
-    homeTop(v);
-  }
-  if(tab==="servers"){const x=D.servers[(sid||D.servers.find(q=>q.active)?.id||16)-1];if(x.active&&!x.mine){const t=field("Что случилось?");v.push(box(el("small","Жалоба на сервер "+x.id),t,btn("⚠️ Пожаловаться",()=>more("complain",{server:x.id,text:t.value}),"alt")))}}
-  if(tab==="sched"){
-    const g=D.servers[sid-1];if(g.mine||D.owner&&g.active){
-      const checks=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map((n,i)=>{const l=el("label"),c=el("input");c.type="checkbox";c.checked=g.days.includes(i+1);c.style.width="auto";l.append(c," "+n);return l});
-      const row=el("div",null,"g");row.append(...checks);
-      v.push(box(el("div","Рабочие дни","t"),row,btn("Сохранить дни",()=>more("days",{server:g.id,days:checks.flatMap((l,i)=>l.firstChild.checked?[i+1]:[])}))));
-    }
-  }
-  return v;
-}
-function payProof(o,d){
-  if(o.status!=="released")return d;
-  if(M.pays[o.id]){const i=el("img");i.src=M.pays[o.id];d.append(el("div","Чек перевода:","t"),i)}
-  if(o.telegram_id!==D.me)return d;
-  const f=el("input");f.type="file";f.accept="image/*";
-  d.append(el("small",M.sent.includes(o.id)?"Чек отправлен, ждите проверки. Можно заменить:":"Скриншот перевода с /c 60:"),f,btn("Отправить чек",async()=>{
-    if(!f.files[0]){$("msg").textContent="Выберите скриншот";return}
-    try{await more("payshot",{id:o.id,shot:await shrink(f.files[0])})}catch(e){$("msg").textContent="Не удалось прочитать картинку"}
-  }));
-  return d;
-}
-function backButton(on){
-  const b=tg?.BackButton;if(!b)return false;
-  if(!backButton.set){backButton.set=true;b.onClick(()=>go("admin"))}
-  on?b.show():b.hide();return tg.isVersionAtLeast("6.1");
-}
-const TEMPLATES=[["ОБНОВЛЕНИЕ","🚀","#7b4dd6","#24104f"],["ТЕХНИЧЕСКИЕ РАБОТЫ","🛠","#ff9d0a","#5a2b00"],["АКЦИЯ","🔥","#e0233c","#4d0414"],
-  ["НАБОР СОТРУДНИКОВ","👮","#2f7de0","#0d2350"],["ВАЖНО","⚠️","#d9480f","#3a1000"],["ВЫХОДНОЙ","😴","#5b6577","#171c27"],["МЫ СНОВА РАБОТАЕМ","✅","#22a366","#063a22"],["С ПРАЗДНИКОМ","🎄","#1f8fbf","#06283d"]];
-function banner([title,icon,a,b]){
-  const c=document.createElement("canvas"),x=c.getContext("2d");c.width=1280;c.height=720;
-  const g=x.createLinearGradient(0,0,1280,720);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,1280,720);
-  x.fillStyle="#ffffff14";for(let i=-720;i<1280;i+=110){x.beginPath();x.moveTo(i,720);x.lineTo(i+55,720);x.lineTo(i+775,0);x.lineTo(i+720,0);x.fill()}
-  for(let i=0;i<1280;i+=80){x.fillStyle="#ffb20f";x.beginPath();x.moveTo(i,720);x.lineTo(i+40,720);x.lineTo(i+80,672);x.lineTo(i+40,672);x.fill()}
-  x.textAlign="center";x.textBaseline="middle";x.font="190px sans-serif";x.fillStyle="#fff";x.fillText(icon,640,200);
-  const font=n=>`italic 900 ${n}px "Sofia Sans Extra Condensed",sans-serif`;let n=210;x.font=font(n);
-  while(x.measureText(title).width>1160){n-=6;x.font=font(n)}
-  x.shadowColor="#0009";x.shadowOffsetY=10;x.shadowBlur=18;x.fillText(title,640,430);
-  x.font=font(70);x.fillStyle="#ffd25a";x.fillText("ФСИН ВЫПУСК",640,590);
-  return c.toDataURL("image/jpeg",.82);
-}
-function adminPage(){
-  const back=btn("← Управление проектом",()=>go("admin"),"alt"),head=t=>[back,el("h2",t)];
-  if(tab==="admin")return[el("h2","Управление проектом"),...[["🚫 Чёрный список","a_ban"],["👀 Как выглядит очередь","a_queue"],["👮 Сотрудники","a_staff"],["📰 Сделать новость","a_news"],["⚠️ Жалобы","a_jal"],["🎨 Дизайн сайта","a_theme"]].map(([t,k])=>btn(t+(k==="a_staff"&&X.coop.length?` (${X.coop.length})`:k==="a_jal"&&M.complaints.length?` (${M.complaints.length})`:""),()=>go(k),"alt"))];
-  if(tab==="a_ban"){
-    const n=field("Name_Surname"),id=field("Telegram ID"),why=field("Причина");
-    return[...head("Чёрный список"),box(el("small","По нику"),n,btn("Выдать ЧС",()=>more("bannick",{nick:n.value})),btn("Сбросить таймер смены ника",()=>more("resetnick",{nick:n.value}),"alt")),
-      box(el("small","По Telegram ID"),id,why,btn("Выдать ЧС",()=>ex("ban",{id:+id.value,text:why.value}))),
-      ...(X.black.length?X.black.map(b=>box(el("div",`${b.nick||""} ID ${b.telegram_id}`,"t"),el("small",b.reason),btn("Снять ЧС",()=>ex("unban",{id:b.telegram_id}),"alt"))):[el("small","Список пуст")])];
-  }
-  if(tab==="a_staff")return[...head("Сотрудники"),...M.staff.map(x=>box(el("div",`Сервер ${x.server}: ${x.nick||"без ника"}`,"t"),el("div",`Был: ${when(x.seen)} · жалоб: ${x.complaints}`),btn("Снять с должности",()=>ex("remove",{server:x.server}),"alt"))),
-    el("h2","Заявки на сотрудничество"),...(X.coop.length?X.coop.map(r=>{const d=box(el("div",`${r.nick} · сервер ${r.server_id}`,"t"));r.urls.forEach(u=>{const i=el("img");i.src=u;d.append(i)});d.append(btn("Одобрить",()=>ex("decide",{id:r.id,ok:true})),btn("Отклонить",()=>ex("decide",{id:r.id,ok:false}),"alt"));return d}):[el("small","Заявок нет")])];
-  if(tab==="a_news"){
-    const t=el("textarea"),f=el("input");t.placeholder="Текст новости";t.rows=5;t.maxLength=800;t.style.cssText="width:100%;padding:12px;border-radius:14px;background:#0007;color:inherit;font:inherit";f.type="file";f.accept="image/*";
-    let chosen=null;
-    const preview=el("img"),row=el("div",null,"slots");preview.hidden=true;row.style.gridTemplateColumns="1fr 1fr";
-    const show=src=>{chosen=src;preview.hidden=!src;if(src)preview.src=src};
-    TEMPLATES.forEach(tp=>row.append(btn(tp[1]+" "+tp[0],()=>{f.value="";show(banner(tp));if(!t.value.trim())t.value=tp[0][0]+tp[0].slice(1).toLowerCase()+"."},"alt")));
-    f.onchange=()=>show(null);
-    const clear=btn("Убрать картинку",()=>{f.value="";show(null)},"alt");
-    const send=btn("Опубликовать",async()=>{
-      send.disabled=true;$("msg").textContent="Отправляю…";
-      try{const photo=f.files[0]?await shrink(f.files[0]):chosen?chosen.split(",")[1]:null;
-        const r=await fetch(API.replace(/api$/,"post"),{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({init:tg?.initData,text:t.value,photo})});
-        const j=await r.json();if(!r.ok)throw new Error(j.error);
-        t.value="";f.value="";show(null);await call();$("msg").textContent="Новость опубликована";
-      }catch(e){$("msg").textContent=e.message}
-      send.disabled=false});
-    return[...head("Новость"),box(el("div","Готовые картинки","t"),row,preview,clear,el("small","Или своё фото"),f,t,send)];
-  }
-  if(tab==="a_jal")return[...head("Жалобы"),...(M.complaints.length?M.complaints.map(c=>box(el("div","Сервер "+c.server_id,"t"),el("div",c.body),el("small",when(c.created_at)),btn("Закрыть жалобу",()=>more("close",{id:c.id}),"alt"))):[el("small","Жалоб нет")])];
-  if(tab==="a_theme")return[...head("Дизайн сайта"),box(btn("❄️ Зимний",()=>setTheme("winter"),theme==="winter"?"":"alt"),btn("☀️ Обычный",()=>setTheme("normal"),theme==="normal"?"":"alt"))];
-  return null;
-}
-function draw(){
-  if(!D)return;
-  document.body.classList.toggle("inner",tab!=="home");document.body.classList.toggle("noq",tab==="a_queue");
-  let v=[];
-  const grid=()=>{const g=el("div",null,"g");D.servers.forEach(s=>g.append(btn(`${s.id}${s.discount?" 🔥":s.active?" ✅":""}`,()=>go("servers",s.id),s.active?"":"alt")));return g};
-  if(tab==="home"){
-    const first=D.servers.find(x=>x.active)?.id||16;
-    v=[btn("📝 Записаться",()=>go("servers",first)),el("h2","Новости"),...(D.news.length?D.news.map(post):[el("small","Новостей пока нет")])];
-  }
-  if(tab==="servers")v=sid?server(D.servers[sid-1]):[el("h2","Выбери сервер"),el("small","✅ есть сотрудник · 🔥 скидка"),grid()];
-  if(tab==="profile"){
-    const i=el("input");i.value=D.user.nick||"";i.placeholder="Name_Surname";
-    const next=Date.parse(D.user.last_nick_change||0)+6048e5,lock=D.user.nick&&next>Date.now();
-    const save=btn(lock?"Сменить можно "+when(next):"Сохранить ник",()=>call("nick",{nick:i.value.trim()}));
-    save.disabled=i.disabled=!!lock;
-    const mine=D.orders.filter(o=>o.telegram_id===D.me);
-    v=[el("h2","Профиль"),box(el("small","Ник в игре"),i,save),el("h2","Мои заявки"),...(mine.length?mine.map(order):[el("small","Заявок пока нет")])];
-  }
-  if(tab==="work"){
-    const all=D.orders.filter(o=>o.can),n=st=>all.filter(o=>o.status===st).length;
-    const lists=[["new","🕘 Ждут выпуска"],["released","💳 Ждут оплаты"],["paid","✅ Оплачены"]];
-    const mine=D.servers.filter(s=>s.mine);
-    v=[el("h2","Заявки игроков"),box(el("div",lists.map(([k,t])=>t+": "+n(k)).join(" · "))),btn("🔄 Обновить",()=>call(),"alt")];
-    if(!D.servers.some(s=>s.active))v.push(box(el("div","Запись пока закрыта","t"),el("div","Ни на одном сервере нет сотрудника. Выберите свой сервер и нажмите «Стать сотрудником»."),btn("Выбрать сервер",()=>go("srv"))));
-    mine.forEach(s=>v.push(btn("⚙️ Мой сервер "+s.id+": цена и скидки",()=>go("srv",s.id),"alt")));
-    lists.forEach(([k,t])=>{const l=all.filter(o=>o.status===k);if(l.length)v.push(el("h2",t),...l.map(order))});
-    if(!all.length)v.push(el("small","Заявок игроков пока нет"));
-  }
-  v=extra()||v;
-  if(D.owner&&(tab==="admin"||tab.startsWith("a_")))v=adminPage()||v;
-  $("nav").style.display=tab==="a_queue"?"none":"";
-  const hasBack=backButton(tab==="a_queue");
-  const staff=D.owner||D.servers.some(x=>x.mine),fresh=D.orders.filter(o=>o.can&&o.status==="new").length;
-  if(tab==="settings"){
-    const open=(t,k)=>btn(t,()=>go(k),"alt");
-    v=[el("h2","Мои настройки"),open(`📋 Заявки игроков (${fresh})`,"work"),open("🖥 Настройки сервера","srv"),...(D.owner?[open("👑 Управление проектом","admin")]:[])];
-  }
-  if(tab==="srv"){
-    const list=D.servers.filter(x=>D.owner||x.mine),cur=list.find(x=>x.id===sid)||list.find(x=>x.mine)||list.find(x=>x.id===16)||list[0];
-    const c=el("select");list.forEach(x=>{const o=el("option",`Сервер ${x.id}${x.mine?" — мой":x.active?" — занят":""}`);o.value=x.id;c.append(o)});
-    if(cur){c.value=cur.id;c.onchange=()=>go("srv",+c.value);v=[el("h2","Настройки сервера"),c,...panel(cur,"srv")]}
-  }
-  if(["sale","sched","price"].includes(tab)){const cur=D.servers[sid-1];v=[btn("← Настройки сервера "+sid,()=>go("srv",sid),"alt"),...(cur.mine||D.owner&&cur.active?panel(cur,tab):[])]}
-  if(staff&&["work","srv","admin"].includes(tab))v=[btn("← Мои настройки",()=>go("settings"),"alt"),...v];
-  if(tab==="graph"){
-    const g=D.servers[sid-1],days=["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"];
-    v=[el("h2","График · сервер "+sid),...(g.active?days.map((n,i)=>box(el("div",n,"t"),el("div",g.days.includes(i+1)?g.shifts.map(x=>x.join("–").replace("24:00","00:00")).join(", ")+" МСК":"Выходной"))):[box(el("div","Нет сотрудника"))]),
-      ...(g.active&&!g.mine?[btn("📝 Записаться",()=>go("servers",sid))]:[]),btn("← К новостям",()=>go("home"),"alt")];
-  }
-  const due=D.orders.filter(o=>o.telegram_id===D.me&&o.status==="released").map(o=>{
-    const pay=D.servers[o.server_id-1].pay,end=Date.parse(o.released_at)+864e5;
-    const d=box(el("div","💳 Вы выпущены — оплатите","t"),el("div",`Сумма: ${num(o.final_price)}`),el("div",`Куда: ${pay?"счёт "+pay:"уточните счёт в Поддержке"}`),
-      el("div",`До: ${new Date(end).toLocaleString("ru-RU",{timeZone:"Europe/Moscow",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"})} МСК`),
-      el("small",`Сервер ${o.server_id}. Без оплаты в срок — чёрный список.`));
-    d.style.border="2px solid var(--a)";return tab==="home"?payProof(o,d):d});
-  if(tab==="a_queue"){
-    if(!$("ahead")){$("m").replaceChildren();waiting(8);
-      if(!hasBack){const l=el("small","Нажмите здесь, чтобы выйти из предпросмотра");l.onclick=()=>go("admin");$("m").append(l)}}
-  }else $("m").replaceChildren(...due,...additions(v));
-  const m=$("m");m.style.animation="none";if(draw.last!==tab+sid){m.offsetWidth;m.style.animation="";draw.last=tab+sid}
-  const tabs=[["home","🏠","Главная"],["servers","📝","Запись"],["profile","👤","Профиль"],["coop","🤝","Сотрудничество"],["help","💬","Поддержка"]];
-  if(staff)tabs.push(["chat","👥","Чат сотрудников"],["settings","⚙️","Мои настройки"+(fresh?` (${fresh})`:"")]);
-  $("nav").replaceChildren(...tabs.map(t=>btn(t[1]+" "+t[2],()=>{go(t[0])},tab===t[0]||t[0]==="help"&&tab==="dlg"||t[0]==="settings"&&["work","srv","admin","sale","sched","price"].includes(tab)||tab.startsWith("a_")?"on":"")));
-  badge();
-}
-// очередь на вход: при сбое проверки пускаем, чтобы сайт не закрылся для всех
-function askNick(){
-  if(!D||D.user.nick||$("ask"))return;
-  const w=el("div");w.id="ask";w.style.cssText="position:fixed;inset:0;z-index:20;background:#000d;padding:60px 18px";
-  const i=el("input"),info=el("small","Латиницей: Имя_Фамилия, как в игре");i.placeholder="Ivan_Ivanov";i.maxLength=30;
-  const b=btn("Сохранить",async()=>{
-    const nick=i.value.trim();if(!/^[A-Za-z]+_[A-Za-z]+$/.test(nick)){info.textContent="Нужен формат Ivan_Ivanov";return}
-    b.disabled=true;if(await call("nick",{nick}))w.remove();else{info.textContent=$("msg").textContent;b.disabled=false}
+};
+
+// быстрый выбор минут и запоминание игрового ID
+const oServer=server;
+server=s=>{
+  const out=oServer(s);
+  out.forEach(n=>{
+    const min=n.querySelector("input[type=range]"),gid=n.querySelector("input[inputmode=numeric]");
+    if(min){const q=el("div",null,"slots");[15,30,45,55].forEach(v=>q.append(btn(v+" мин",()=>{min.value=v;min.dispatchEvent(new Event("input",{bubbles:true}))},"alt")));min.after(q)}
+    if(gid){gid.value=localStorage.getItem("gid")||"";gid.addEventListener("input",()=>localStorage.setItem("gid",gid.value))}
   });
-  w.append(box(el("div","Ваш ник в игре","t"),i,info,b));document.body.append(w);
-}
-let snakeTimer;
-function snake(){
-  const N=15,c=el("canvas"),x=c.getContext("2d"),score=el("div",null,"t");c.width=c.height=300;c.style.cssText="width:100%;touch-action:none;border-radius:14px;background:#000a";
-  let body,dir,next,food,points,best=+localStorage.getItem("snake")||0;
-  const rnd=()=>{let f;do f=[Math.random()*N|0,Math.random()*N|0];while(body.some(p=>p[0]===f[0]&&p[1]===f[1]));return f};
-  const reset=()=>{body=[[7,7],[6,7],[5,7]];dir=next=[1,0];points=0;food=rnd()};
-  const turn=(a,b)=>{if(a!==-dir[0]||b!==-dir[1])next=[a,b]};
-  const step=()=>{
-    if(!c.isConnected){clearInterval(snakeTimer);return}
-    if(document.hidden)return;
-    dir=next;const h=[body[0][0]+dir[0],body[0][1]+dir[1]];
-    if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=N||body.some(p=>p[0]===h[0]&&p[1]===h[1]))reset();
-    else{body.unshift(h);if(h[0]===food[0]&&h[1]===food[1]){points++;food=rnd();if(points>best){best=points;localStorage.setItem("snake",best)}}else body.pop()}
-    x.clearRect(0,0,300,300);x.fillStyle="#ff5a3c";x.fillRect(food[0]*20+2,food[1]*20+2,16,16);
-    body.forEach((p,i)=>{x.fillStyle=i?"#ffb20f":"#fff";x.fillRect(p[0]*20+1,p[1]*20+1,18,18)});
-    score.textContent=`Очки: ${points} · Рекорд: ${best}`;
-  };
-  let sx,sy;c.onpointerdown=e=>{sx=e.clientX;sy=e.clientY};
-  c.onpointerup=e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;Math.abs(dx)>Math.abs(dy)?turn(Math.sign(dx),0):turn(0,Math.sign(dy))};
-  const pad=el("div",null,"g");[["",0,0],["▲",0,-1],["",0,0],["◀",-1,0],["▼",0,1],["▶",1,0]].forEach(([t,a,b])=>pad.append(t?btn(t,()=>turn(a,b),"alt"):el("span")));
-  reset();clearInterval(snakeTimer);snakeTimer=setInterval(step,160);
-  return box(el("div","🐍 Змейка, пока ждёте","t"),score,c,pad);
-}
-function waiting(pos){
-  document.body.classList.add("noq","inner");document.body.classList.remove("menu");
-  if(!$("ahead")){
-    const n=el("h1");n.id="ahead";
-    const start=btn("🎮 Сыграть в змейку",()=>{start.replaceWith(snake());tg?.disableVerticalSwipes?.()});
-    $("m").replaceChildren(box(el("div","⏳ Вы в очереди","t"),el("p","Людей перед вами:"),n,el("small","Вход откроется сам, не закрывайте приложение.")),start);
-  }
-  $("ahead").textContent=pos-1;
-}
-$("burger").onclick=()=>{const o=document.body.classList.toggle("menu");$("burger").textContent=o?"✕":"☰"};
-$("go").onclick=()=>{if(D)go("servers",D.servers.find(x=>x.active)?.id||16)};
-let inside=false,theme="normal";
-function applyTheme(t){
-  if(!t)return;theme=t;document.body.classList.toggle("winter",t==="winter");
-  document.querySelector(".tag").textContent=t==="winter"?"Свобода под Новый год":"Свобода ближе, чем кажется";
-}
-async function setTheme(t){
-  try{const r=await fetch(API.replace(/api$/,"gate"),{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({init:tg?.initData,theme:t})});
-    const j=await r.json();if(!r.ok)throw new Error(j.error);applyTheme(j.theme);$("msg").textContent="Тема изменена для всех";draw();
-  }catch(e){$("msg").textContent=e.message}
-}
-async function gate(){
-  let pos=0;
-  if(!document.hidden||!inside)try{
-    const r=await fetch(API.replace(/api$/,"gate"),{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({init:tg?.initData})});
-    if(r.ok){const j=await r.json();pos=j.pos;applyTheme(j.theme)}
-  }catch(e){}
-  if(pos){
-    inside=false;D=undefined;$("nav").replaceChildren();$("msg").textContent="";waiting(pos);
-  }else if(!inside){inside=true;$("msg").textContent="Загрузка…";call().then(()=>{askNick();return ex()}).then(()=>more())}
-  setTimeout(gate,pos?30000:300000);
-}
-gate();
-let lastPoll=0,lastOrders=Date.now(),lastTouch=Date.now();
-const idle=()=>Date.now()-lastTouch>3e5;
-["pointerdown","keydown"].forEach(e=>addEventListener(e,()=>lastTouch=Date.now()));
-setInterval(async()=>{
-  if(document.hidden||!D||tab!=="dlg"||idle()||Date.now()-lastPoll<11000)return;
-  lastPoll=Date.now();
-  try{const r=await fetch(API.replace(/api$/,"extra"),{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({init:tg?.initData})});
-    if(!r.ok)return;const j=await r.json(),changed=JSON.stringify(j.support)!==JSON.stringify(X.support);X=j;
-    if(!changed)return;
-    const typing=["INPUT","SELECT"].includes(document.activeElement.tagName);
-    if(tab==="dlg"){draw();if(typing)$("m").querySelector("input")?.focus()}else if(tab==="help"&&!typing)draw();else badge();
-  }catch(e){}
-},12000);
-setInterval(async()=>{
-  if(document.hidden||!D||idle()||!(tab==="work"||D.orders.some(o=>o.telegram_id===D.me&&["new","released"].includes(o.status))))return;
-  if(tab!=="work"&&Date.now()-lastOrders<175000)return;lastOrders=Date.now();
-  try{const r=await fetch(API,{method:"POST",headers:{"content-type":"text/plain"},body:JSON.stringify({init:tg?.initData})});
-    if(tab==="work")more();if(!r.ok)return;const j=await r.json(),key=x=>x.orders.map(o=>o.id+o.status).join();
-    if(key(j)===key(D))return;D=j;
-    if(!["INPUT","SELECT"].includes(document.activeElement.tagName)&&tab!=="servers")draw();
-  }catch(e){}
-},60000);
-</script></body></html>
+  return out;
+};
+const oCall=call;
+call=async(a,p)=>{
+  const ok=await oCall(a,p);
+  if(a){tg?.HapticFeedback?.notificationOccurred(ok?"success":"error");if(ok&&a==="book")setTimeout(()=>$("msg").textContent="Вы записаны!")}
+  return ok;
+};
+
+// всплывающие уведомления
+const note=$("msg");let hide;
+const toast=()=>{clearTimeout(hide);const t=note.textContent;note.classList.toggle("show",!!t);if(t&&!t.endsWith("…"))hide=setTimeout(()=>note.classList.remove("show"),4500)};
+new MutationObserver(toast).observe(note,{childList:true});toast();
+
+addEventListener("pointerdown",e=>{
+  const b=e.target.closest("button");if(!b||b.disabled)return;
+  tg?.HapticFeedback?.impactOccurred("light");
+  if(b.id==="burger")return;
+  const r=b.getBoundingClientRect(),s=el("span",null,"rip");s.style.left=e.clientX-r.left+"px";s.style.top=e.clientY-r.top+"px";b.append(s);setTimeout(()=>s.remove(),500);
+});
+addEventListener("input",e=>{const i=e.target;if(i.type==="range")i.style.setProperty("--p",(i.value-i.min)/(i.max-i.min)*100+"%")});
+addEventListener("change",e=>{
+  const i=e.target;if(i.type!=="file")return;
+  if(i.nextElementSibling?.className==="thumb")i.nextElementSibling.remove();
+  if(i.files[0]){const p=el("img",null,"thumb");p.onload=()=>URL.revokeObjectURL(p.src);p.src=URL.createObjectURL(i.files[0]);i.after(p)}
+});
+addEventListener("click",()=>setTimeout(()=>document.querySelectorAll(".thumb").forEach(p=>p.previousElementSibling.files.length||p.remove())));
+})();
+</script>
