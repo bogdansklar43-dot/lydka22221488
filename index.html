@@ -37,6 +37,7 @@ body.noq #dock,body:has(textarea:focus,input:not([type=range],[type=file],[type=
 #m{animation:up .35s ease-out}
 #m.enter>*{animation:up .4s both}#m.enter>:nth-child(2){animation-delay:.05s}#m.enter>:nth-child(3){animation-delay:.1s}#m.enter>:nth-child(n+4){animation-delay:.15s}
 #m:empty::after{content:"";display:block;height:240px;margin-top:16px;border-radius:16px;background:linear-gradient(100deg,#ffffff0a 30%,#ffffff1f 50%,#ffffff0a 70%) 0/300% 100%;animation:shine 1.2s linear infinite}
+body.fail #m:empty::after{display:none}
 #doors{position:fixed;inset:0;z-index:40;pointer-events:none}
 #doors i{position:absolute;top:0;bottom:0;width:50.5%;background:repeating-linear-gradient(90deg,#0000 0 30px,#6d625b 30px 34px,#2b2421 34px 40px),#0e0a08;animation:open .9s .35s cubic-bezier(.7,0,.25,1) forwards}
 #doors i:first-child{left:0;border-right:4px solid var(--a);--x:-102%}#doors i:last-child{right:0;border-left:4px solid var(--a);--x:102%}
@@ -94,7 +95,7 @@ call=async(a,p)=>{
 
 // всплывающие уведомления
 const note=$("msg");let hide;
-const toast=()=>{clearTimeout(hide);const t=note.textContent;note.classList.toggle("show",!!t);if(t&&!t.endsWith("…"))hide=setTimeout(()=>note.classList.remove("show"),4500)};
+const toast=()=>{clearTimeout(hide);const t=note.textContent;note.classList.toggle("show",!!t);document.body.classList.toggle("fail",!D&&!!t&&!t.endsWith("…"));if(t&&D&&!t.endsWith("…"))hide=setTimeout(()=>note.classList.remove("show"),4500)};
 new MutationObserver(toast).observe(note,{childList:true});toast();
 
 addEventListener("pointerdown",e=>{
